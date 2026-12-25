@@ -1,32 +1,32 @@
 {
   "seed": 2026,
   "images": {
-    "train": 6722,
-    "val": 780,
+    "train": 6558,
+    "val": 763,
     "test": 1819
   },
   "defects": {
     "train": {
-      "short": 409,
-      "spur": 1755,
-      "spurious_copper": 894,
+      "short": 408,
+      "spur": 1718,
+      "spurious_copper": 867,
       "open": 1093,
-      "mouse_bite": 1361,
-      "hole_breakout": 1327,
-      "conductor_scratch": 1154,
-      "conductor_foreign_object": 909,
-      "base_material_foreign_object": 963
+      "mouse_bite": 1333,
+      "hole_breakout": 1321,
+      "conductor_scratch": 1064,
+      "conductor_foreign_object": 901,
+      "base_material_foreign_object": 937
     },
     "val": {
       "short": 54,
-      "spur": 230,
+      "spur": 224,
       "spurious_copper": 117,
       "open": 140,
-      "mouse_bite": 169,
+      "mouse_bite": 165,
       "hole_breakout": 180,
-      "conductor_scratch": 148,
-      "conductor_foreign_object": 108,
-      "base_material_foreign_object": 137
+      "conductor_scratch": 142,
+      "conductor_foreign_object": 105,
+      "base_material_foreign_object": 132
     },
     "test": {
       "short": 130,
@@ -42,26 +42,26 @@
   },
   "images_with_type": {
     "train": {
-      "short": 327,
-      "spur": 1209,
-      "spurious_copper": 798,
+      "short": 326,
+      "spur": 1178,
+      "spurious_copper": 776,
       "open": 937,
-      "mouse_bite": 1129,
-      "hole_breakout": 818,
-      "conductor_scratch": 824,
-      "conductor_foreign_object": 787,
-      "base_material_foreign_object": 900
+      "mouse_bite": 1103,
+      "hole_breakout": 812,
+      "conductor_scratch": 762,
+      "conductor_foreign_object": 779,
+      "base_material_foreign_object": 875
     },
     "val": {
       "short": 42,
-      "spur": 165,
+      "spur": 159,
       "spurious_copper": 105,
       "open": 125,
-      "mouse_bite": 152,
+      "mouse_bite": 148,
       "hole_breakout": 112,
-      "conductor_scratch": 109,
-      "conductor_foreign_object": 94,
-      "base_material_foreign_object": 127
+      "conductor_scratch": 104,
+      "conductor_foreign_object": 91,
+      "base_material_foreign_object": 123
     },
     "test": {
       "short": 101,
@@ -375,11 +375,6 @@
       "file_name": "S_11082913.jpg",
       "split": "val",
       "boxes": 5
-    },
-    {
-      "file_name": "S_11082917.jpg",
-      "split": "val",
-      "boxes": 6
     },
     {
       "file_name": "S_11082992.jpg",
@@ -844,24 +839,24 @@
   ],
   "centred_share": {
     "tolerance": 0.1,
-    "defects_before": 0.4961,
-    "defects_after": 0.2326,
-    "images_before": 0.8506,
-    "images_after": 0.3327
+    "defects_before": 0.4978,
+    "defects_after": 0.2339,
+    "images_before": 0.855,
+    "images_after": 0.335
   },
   "full_view_share": {
-    "all": 0.2224,
+    "all": 0.222,
     "by_type": {
-      "short": 0.1809,
-      "spur": 0.197,
-      "spurious_copper": 0.1925,
+      "short": 0.1812,
+      "spur": 0.1971,
+      "spurious_copper": 0.1909,
       "open": 0.1865,
-      "mouse_bite": 0.2004,
-      "hole_breakout": 0.1756,
-      "conductor_scratch": 0.4477,
-      "conductor_foreign_object": 0.2382,
-      "base_material_foreign_object": 0.211
+      "mouse_bite": 0.201,
+      "hole_breakout": 0.1765,
+      "conductor_scratch": 0.4503,
+      "conductor_foreign_object": 0.2388,
+      "base_material_foreign_object": 0.2119
     }
   },
-  "mean_rounding_iou": 0.9161
+  "mean_rounding_iou": 0.916
 }

@@ -72,8 +72,10 @@ def test_the_same_pixels_are_a_leak_even_with_little_two_dimensional_structure()
     noise = gaussian_filter(np.random.default_rng(7).standard_normal((600, 600)), (6, 1))
     board = np.where((x // 25) % 2, 190, 60) + 14 * noise / noise.std()
     board = np.clip(board, 0, 255).astype(np.uint8)
-    a, b = (gaussian_filter(np.asarray(crop(board, *at), np.float32), 1.0)
-            for at in ((100, 100), (137, 160)))
+    a, b = (
+        gaussian_filter(np.asarray(crop(board, *at), np.float32), 1.0)
+        for at in ((100, 100), (137, 160))
+    )
     measured = split.confirm(a, b, 0, -8, -5)
     assert measured["two_d"] < split.MIN_TWO_D and measured["shift"] == [-60, -37]
     assert split.is_duplicate(measured)
@@ -128,12 +130,20 @@ def make_zip(path, names):
 def test_only_coco_images_and_annotations_are_extracted(tmp_path):
     make_zip(
         tmp_path / "a.zip",
-        ["Data_COCO/train2017/1.jpg", "Data_COCO/annotations/x.json", "Hash.py",
-         "Data_COCO/tool.py", "Data_YOLO/images/1.jpg"],
+        [
+            "Data_COCO/train2017/1.jpg",
+            "Data_COCO/annotations/x.json",
+            "Hash.py",
+            "Data_COCO/tool.py",
+            "Data_YOLO/images/1.jpg",
+        ],
     )
     download.extract(tmp_path / "a.zip", tmp_path / "out")
-    found = sorted(p.relative_to(tmp_path / "out").as_posix()
-                   for p in (tmp_path / "out").rglob("*") if p.is_file())
+    found = sorted(
+        p.relative_to(tmp_path / "out").as_posix()
+        for p in (tmp_path / "out").rglob("*")
+        if p.is_file()
+    )
     assert found == ["Data_COCO/annotations/x.json", "Data_COCO/train2017/1.jpg"]
 
 
@@ -164,9 +174,7 @@ def test_partial_download_is_resumed(tmp_path):
         asked.append(start)
         return io.BytesIO(b"world"), True
 
-    download.fetch(
-        "u", tmp_path / "f.bin", hashlib.md5(b"hello world").hexdigest(), opener=opener
-    )
+    download.fetch("u", tmp_path / "f.bin", hashlib.md5(b"hello world").hexdigest(), opener=opener)
     assert asked == [6] and (tmp_path / "f.bin").read_bytes() == b"hello world"
 
 
@@ -178,3 +186,19 @@ def test_every_image_is_checked_against_its_sha256(tmp_path):
         download.check_images({"1.jpg": tmp_path / "1.jpg"}, {"1.jpg": "0" * 64})
     with pytest.raises(download.DownloadError, match="do not list"):
         download.check_images({}, {"1.jpg": good})
+
+
+def test_whole_picture_search_finds_a_turned_copy_however_common_its_pattern():
+    rng = np.random.default_rng(0)
+    original = rng.uniform(0, 255, (28, 28)).astype(np.float32)
+    others = {f"train{i}": rng.uniform(0, 255, (28, 28)).astype(np.float32) for i in range(20)}
+    thumbs = {
+        "test": original,
+        "copy": split.turn(original, 3),
+        "small": original[:14, :14],
+        **others,
+    }
+    groups = {name: "train" for name in thumbs} | {"test": "test"}
+    found = split.whole_frame(thumbs, groups)
+    assert [(a, b, dy, dx) for a, b, _, dy, dx, _ in found] == [("test", "copy", 0, 0)]
+    assert np.allclose(split.turn(thumbs["test"], found[0][2]), thumbs["copy"])

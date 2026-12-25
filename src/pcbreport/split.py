@@ -33,6 +33,7 @@ TILE = 12  # tile side in thumbnail pixels (about 96 original pixels)
 FLAT_STD = 4.0  # gray levels; flatter tiles say nothing
 KEEP = 10  # candidates confirmed per val/test image
 SHORTLIST_MIN = 0.60
+FRAME_MIN = 0.85  # whole-thumbnail correlation that is worth a full-resolution look
 CHUNK_IMAGES = 100  # database images turned into windows at a time
 QUERY_BLOCK = 16  # val/test images per matrix product
 
@@ -52,11 +53,11 @@ LIMIT = (
     "The check errs towards dropping: in spot checks many dropped pairs were look-alikes (the "
     "same design elsewhere), not provably the same photo, so 'confirmed' means it passed the "
     "thresholds. Other boards of the same design remain across splits. Candidates come from "
-    "8x shrunk thumbnails (at most 10 per val/test image), so overlaps told apart only by "
-    "faint fine detail can be missed. Photos of the same physical board that do not overlap "
-    "cannot be detected from the "
-    "published files (no board or batch identifiers), nor can overlaps below about 96 px "
-    "per side or overlaps that hold only flat copper or parallel traces."
+    "8x shrunk thumbnails (shifted views: at most 10 per val/test image), so shifted overlaps "
+    "told apart only by faint fine detail can be missed. Photos of the same physical board "
+    "that do not overlap cannot be detected from the published files (no board or batch "
+    "identifiers), nor can overlaps below about 96 px per side or overlaps that hold only flat "
+    "copper or parallel traces."
 )
 
 
@@ -156,6 +157,36 @@ def shortlist(thumbs: dict[str, np.ndarray], split: dict[str, str]) -> list[tupl
     return found
 
 
+def whole_frame(thumbs: dict[str, np.ndarray], split: dict[str, str]) -> list[tuple]:
+    """(a, b, turn, 0, 0, score) for pictures that look alike as a whole, without any shift.
+
+    The tile search keeps only a few candidates per image, so a plain copy of a very common
+    pattern can be crowded out. This pass has no such limit.
+    """
+    found = []
+    for shape in sorted({t.shape for t in thumbs.values()}):
+        names = [n for n in sorted(thumbs) if thumbs[n].shape == shape]
+        queries = [n for n in names if split[n] in ("val", "test")]
+        database = [n for n in names if split[n] in ("train", "val")]
+        if not queries or not database:
+            continue
+        others, _ = _unit(np.stack([thumbs[n].reshape(-1) for n in database]))
+        best = np.full((len(queries), len(database)), -1, np.float32)
+        turn_of = np.zeros(best.shape, np.int8)
+        for k in range(8):
+            if turn(thumbs[queries[0]], k).shape != shape:
+                continue
+            mine, _ = _unit(np.stack([turn(thumbs[n], k).reshape(-1) for n in queries]))
+            scores = mine @ others.T
+            turn_of[scores > best] = k
+            best = np.maximum(best, scores)
+        for row, column in zip(*np.nonzero(best >= FRAME_MIN), strict=True):
+            a, b = queries[row], database[column]
+            if split[a] != split[b]:
+                found.append((a, b, int(turn_of[row, column]), 0, 0, float(best[row, column])))
+    return found
+
+
 def _overlap(a: np.ndarray, b: np.ndarray, dy: int, dx: int):
     """Parts of a and b that coincide when a's pixel (y, x) is b's (y + dy, x + dx)."""
     y0, y1 = max(0, -dy), min(a.shape[0], b.shape[0] - dy)
@@ -215,11 +246,7 @@ def confirm(a: np.ndarray, b: np.ndarray, k: int, dy: int, dx: int) -> dict | No
 
 
 def is_duplicate(m: dict) -> bool:
-    agrees = (
-        m["ncc"] >= MIN_NCC
-        and m["two_d"] >= MIN_TWO_D
-        and m["worst_block"] <= MAX_WORST_BLOCK
-    )
+    agrees = m["ncc"] >= MIN_NCC and m["two_d"] >= MIN_TWO_D and m["worst_block"] <= MAX_WORST_BLOCK
     identical = (
         m["ncc"] >= EXACT_NCC
         and m["two_d"] >= EXACT_TWO_D
@@ -248,7 +275,7 @@ def measure_pairs(files: dict[str, Path], split: dict[str, str], workers: int = 
     thumbs = {name: thumbnail(_gray(path)) for name, path in files.items()}
     jobs = [
         (a, b, str(files[a]), str(files[b]), k, dy, dx, score)
-        for a, b, k, dy, dx, score in shortlist(thumbs, split)
+        for a, b, k, dy, dx, score in shortlist(thumbs, split) + whole_frame(thumbs, split)
     ]
     if workers > 1:
         with Pool(workers) as pool:
@@ -304,10 +331,12 @@ def audit(
     between = Counter("-".join(sorted((split[p["a"]], split[p["b"]]))) for p in leaks)
     report = {
         "source": "DsPCBSD+ leakage-safer V3 split, doi 10.6084/m9.figshare.34355967.v1",
-        "method": "thumbnail tile correlation under shifts and 8 flips/rotations, then "
+        "method": "thumbnail tile correlation under shifts and 8 flips/rotations, plus an "
+        "unlimited whole-picture comparison without shift, then "
         "full-resolution confirmation on the overlap",
         "thresholds": {
             "shortlist_min": SHORTLIST_MIN,
+            "whole_picture_min": FRAME_MIN,
             "candidates_per_image": KEEP,
             "min_ncc": MIN_NCC,
             "min_overlap": MIN_OVERLAP,
