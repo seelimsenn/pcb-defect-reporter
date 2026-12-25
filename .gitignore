@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+# Downloaded data and model weights are never committed
+data/
+models/
+adapters/
+runs/
+*.safetensors
