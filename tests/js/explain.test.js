@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { isMeasured } from "../../src/pcbreport/app/static/js/explain.js";
+import { explainResults, isMeasured } from "../../src/pcbreport/app/static/js/explain.js";
 
 const summary = JSON.parse(readFileSync(new URL("../fixtures/ui/results/summary.json", import.meta.url)));
 
@@ -21,4 +21,11 @@ test("a missing or half-finished evaluation counts as not measured yet", () => {
 test("an extra system in the summary does no harm", () => {
   const systems = { ...summary.systems, base_json: summary.systems.base };
   assert.equal(isMeasured({ ...summary, systems }), true);
+});
+
+test("when saved, the format-forced untrained score is told too", () => {
+  const forced = { ...summary.systems.base, macro_f1: 0.12 };
+  const told = explainResults({ ...summary, systems: { ...summary.systems, base_json: forced } }, "en");
+  assert.ok(told.some((s) => s.includes("forced to follow the report format") && s.includes("0.12")));
+  assert.ok(!explainResults(summary, "en").some((s) => s.includes("forced")));
 });

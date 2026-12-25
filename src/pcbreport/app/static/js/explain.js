@@ -33,6 +33,7 @@ const WORDS = {
     above: (f) => `That is above the fixed answer, which scores ${f}.`,
     level: (f) => `That is not clearly above the fixed answer, which scores ${f}.`,
     below: (f) => `That does not beat the fixed answer, which scores ${f}.`,
+    forced: (f) => `The untrained model, forced to follow the report format, scores ${f}; that is the fairer "before".`,
     weakest: (type, f) => `The model is weakest on ${type} (F1 ${f}).`,
     mistaken: (said, n, all) => `Where that is the only defect, it wrote ${said} first in ${n} of ${all} photos.`,
     silent: (n, all) => `Where that is the only defect, it gave no valid report in ${n} of ${all} photos.`,
@@ -45,6 +46,7 @@ const WORDS = {
     above: (f) => `Bu, ${f} alan sabit cevabın üstünde.`,
     level: (f) => `Bu, ${f} alan sabit cevabın belirgin biçimde üstünde değil.`,
     below: (f) => `Bu, ${f} alan sabit cevabı geçemiyor.`,
+    forced: (f) => `Eğitimsiz model rapor biçimine zorlanınca ${f} alıyor; daha adil "önce" budur.`,
     weakest: (type, f) => `Modelin en zayıf olduğu tür: ${type} (F1 ${f}).`,
     mistaken: (said, n, all) => `Yalnız bu hatanın bulunduğu ${all} fotoğrafın ${n} tanesinde ilk sıraya ${said} yazdı.`,
     silent: (n, all) => `Yalnız bu hatanın bulunduğu ${all} fotoğrafın ${n} tanesinde geçerli rapor veremedi.`,
@@ -54,7 +56,7 @@ const WORDS = {
 /** @returns {string[]} sentences, most important first */
 export function explainResults(summary, lang) {
   const words = WORDS[lang];
-  const { base, tuned, majority } = summary.systems;
+  const { base, base_json: forced, tuned, majority } = summary.systems;
   const [from, to] = [decimal(base.macro_f1, lang), decimal(tuned.macro_f1, lang)];
   const verb = words.change[tuned.macro_f1 > base.macro_f1 ? "up" : "down"];
   const weak = weakestType(summary);
@@ -62,6 +64,7 @@ export function explainResults(summary, lang) {
   const sentences = [
     words.valid(percent(base.valid_json, lang), percent(tuned.valid_json, lang)),
     from === to ? words.same(to) : words.f1(verb, from, to),
+    ...(forced ? [words.forced(decimal(forced.macro_f1, lang))] : []),
     words[against(summary.systems)](decimal(majority.macro_f1, lang)),
     words.weakest(name(weak.type), decimal(weak.score, lang)),
   ];
