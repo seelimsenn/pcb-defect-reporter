@@ -59,7 +59,8 @@ class Refused(Exception):
 
 
 def weights_ready(root: Path) -> bool:
-    return (root / "models" / "detector" / "detector.pt").is_file()
+    needed = ("models/detector/detector.pt", "results/detector_settings.json")
+    return all((root / name).is_file() for name in needed)
 
 
 class LoadedFinder:
@@ -98,7 +99,10 @@ def as_percent(found: list[dict], width: int, height: int) -> list[dict]:
 
 async def read_upload(request: Request) -> bytes:
     too_large = Refused(413, "too_large")
-    if int(request.headers.get("content-length") or 0) > MAX_BYTES + 100_000:
+    length = request.headers.get("content-length", "")
+    if not length.isdigit():  # without it the whole body would be stored before its size is known
+        raise Refused(411, "missing_photo")
+    if int(length) > MAX_BYTES + 100_000:
         raise too_large
     try:
         form = await request.form(max_files=1, max_fields=1)
