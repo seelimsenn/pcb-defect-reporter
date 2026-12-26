@@ -10,6 +10,7 @@ Both answers are then written again by the model, one photo at a time, to get ho
 
 from __future__ import annotations
 
+import argparse
 import json
 import time
 from datetime import date
@@ -50,6 +51,7 @@ def ask(reporter: Reporter, image, system: str) -> dict[str, Any]:
 
 
 def main() -> None:
+    argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args()
     summary = json.loads((ROOT / "results" / "summary.json").read_text())
     rows = load_rows("test", ROOT / "data")[: summary["test_images"]]
     answers = read_answers(ROOT / "results" / "predictions" / "test_tuned.jsonl")
