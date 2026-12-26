@@ -1,0 +1,23 @@
+{
+ "source": "Lv et al., Scientific Data 11 (2024), DOI 10.1038/s41597-024-03656-8, Tables 2 and 3",
+ "read_from": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11263390/fullTextXML",
+ "note": "Random 8:2 train/validation split of all 10,259 photos; inputs resized to 1333x800 (Co-DETR) and 1280x1280 (YOLOv6-L6). Not directly comparable with this project's split, which removes near-identical photos.",
+ "models": {
+  "Co-DETR": {
+   "map50": 0.848,
+   "per_type": {
+    "short": 0.885, "spur": 0.842, "spurious_copper": 0.825, "open": 0.898, "mouse_bite": 0.836,
+    "hole_breakout": 0.973, "conductor_scratch": 0.727, "conductor_foreign_object": 0.741,
+    "base_material_foreign_object": 0.9
+   }
+  },
+  "YOLOv6-L6": {
+   "map50": 0.851,
+   "per_type": {
+    "short": 0.898, "spur": 0.826, "spurious_copper": 0.83, "open": 0.923, "mouse_bite": 0.843,
+    "hole_breakout": 0.971, "conductor_scratch": 0.746, "conductor_foreign_object": 0.743,
+    "base_material_foreign_object": 0.881
+   }
+  }
+ }
+}
