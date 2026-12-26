@@ -64,12 +64,28 @@ def test_forced_answers_are_also_scored_without_the_box_rule(setup):
     assert forced["forgiving"]["macro_f1"] == 1
     assert forced["forgiving"]["location"]["hit_rate"] == 0
     assert "confusion" not in forced["forgiving"]
-    row = "| Before training, format forced, box rule ignored | 100.0% | 1.000 "
+    row = "| Before training, format forced, box rule ignored | n/a | 1.000 "
+    assert row in markdown_table(result)
+
+
+def test_type_names_in_the_untrained_text_are_scored_too(setup):
+    root, answers = setup
+    lines = [
+        json.dumps({"file_name": f"{i}.jpg", "raw": raw}) for i, raw in enumerate(["spur", "open"])
+    ]
+    (answers / "test_base.jsonl").write_text("\n".join(lines) + "\n")
+
+    result = evaluate("test", 0, root / "data", answers)
+
+    base = result["systems"]["base"]
+    assert base["macro_f1"] == 0 and base["named"]["macro_f1"] == 1
+    assert base["named"]["per_type_f1"]["spur"] == 1
+    row = "| Before training, type names read from its text | n/a | 1.000 "
     assert row in markdown_table(result)
 
 
 def test_table_lists_the_systems(setup):
     root, answers = setup
     table = markdown_table(evaluate("test", 0, root / "data", answers))
-    assert table.count("\n") == 4
+    assert table.count("\n") == 5
     assert "100.0%" in table

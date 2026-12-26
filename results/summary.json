@@ -65,6 +65,17 @@
    },
    "defect_f1": 0.00781732153877803,
    "fully_right": 0.007146783947223749,
+   "boxes": {
+    "center_share": 1.0,
+    "label_center_share": 0.41124260355029585,
+    "common_box": [
+     42,
+     42,
+     57,
+     57
+    ],
+    "common_box_share": 1.0
+   },
    "confusion_images": 1328
   },
   "base": {
@@ -108,10 +119,29 @@
    },
    "defect_f1": 0.0,
    "fully_right": 0.0,
+   "boxes": null,
    "confusion_images": 1328,
    "forgiving": {
     "valid_json": 0.0,
     "macro_f1": 0.0
+   },
+   "named": {
+    "macro_f1": 0.16581882287334107,
+    "macro_f1_ci": [
+     0.15656912861797764,
+     0.17450341244305903
+    ],
+    "per_type_f1": {
+     "short": 0.0,
+     "spur": 0.16198347107438016,
+     "spurious_copper": 0.09554140127388536,
+     "open": 0.26031434184675833,
+     "mouse_bite": 0.1514041514041514,
+     "hole_breakout": 0.23040380047505937,
+     "conductor_scratch": 0.24537037037037038,
+     "conductor_foreign_object": 0.15217391304347827,
+     "base_material_foreign_object": 0.19517795637198623
+    }
    }
   },
   "base_json": {
@@ -155,6 +185,7 @@
    },
    "defect_f1": 0.0,
    "fully_right": 0.0,
+   "boxes": null,
    "confusion_images": 1328,
    "forgiving": {
     "images": 1819,
@@ -197,6 +228,17 @@
     },
     "defect_f1": 0.0001985900109224506,
     "fully_right": 0.0,
+    "boxes": {
+     "center_share": 0.0,
+     "label_center_share": 0.41124260355029585,
+     "common_box": [
+      0,
+      0,
+      100,
+      0
+     ],
+     "common_box_share": 0.737516005121639
+    },
     "confusion_images": 1328
    }
   },
@@ -241,6 +283,17 @@
    },
    "defect_f1": 0.1149090909090909,
    "fully_right": 0.1011544804837823,
+   "boxes": {
+    "center_share": 0.630187144019528,
+    "label_center_share": 0.41124260355029585,
+    "common_box": [
+     46,
+     46,
+     54,
+     54
+    ],
+    "common_box_share": 0.38323840520748575
+   },
    "confusion_images": 1328
   }
  },

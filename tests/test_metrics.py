@@ -8,6 +8,7 @@ from pcbreport.metrics import (
     match_boxes,
     read_prediction,
     read_shape,
+    read_type_names,
     recover_report,
     score,
 )
@@ -141,3 +142,18 @@ def test_fully_right_needs_every_defect_in_type_and_place():
     moved = {"defects": [spur([60, 60, 80, 80])]}
     result = score([truth, truth], [truth, moved], resamples=10)
     assert result["fully_right"] == 0.5
+
+
+def test_type_names_are_read_from_free_text_as_whole_words():
+    found = read_type_names('"spurious_copper", "mouse bite".')
+    assert [item["type"] for item in found["defects"]] == ["spurious_copper", "mouse_bite"]
+    assert read_type_names("a spurious opening") is None
+
+
+def test_score_says_how_often_boxes_fall_in_the_middle():
+    truth = {"defects": [spur([0, 0, 20, 20])]}
+    middle = {"defects": [spur([46, 46, 54, 54])]}
+    boxes = score([truth, truth], [middle, truth], resamples=10)["boxes"]
+    assert boxes["center_share"] == 0.5 and boxes["label_center_share"] == 0
+    assert boxes["common_box_share"] == 0.5
+    assert score([truth], [None], resamples=10)["boxes"] is None

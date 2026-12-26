@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from typing import Any
 
@@ -48,6 +49,16 @@ def read_shape(raw: str) -> Report | None:
         return check_shape(json.loads(raw))
     except (ReportError, json.JSONDecodeError):
         return None
+
+
+def read_type_names(raw: str) -> Report | None:
+    """Defect types named anywhere in free text. Only the types mean anything here."""
+    text = raw.lower()
+    found = [t for t in TYPES if re.search(rf"(?<![a-z]){t.replace('_', '[ _]')}(?![a-z])", text)]
+    if not found:
+        return None
+    blank = {"region": "center", "box": [0, 0, 0, 0], "description": ""}
+    return {"defects": [{"type": t, **blank} for t in found]}
 
 
 def box_iou(a: list[float], b: list[float]) -> float:
@@ -121,6 +132,21 @@ def _macro_interval(
     return [float(v) for v in np.percentile(values, [2.5, 97.5])]
 
 
+def _box_habits(truths: list[Report], guesses: list[Report | None]) -> dict[str, Any] | None:
+    """Whether the reported boxes follow the photo or pile up in the middle."""
+    reported = [item for guess in guesses if guess for item in guess["defects"]]
+    if not reported:
+        return None
+    labelled = [item for truth in truths for item in truth["defects"]]
+    box, times = Counter(tuple(item["box"]) for item in reported).most_common(1)[0]
+    return {
+        "center_share": sum(i["region"] == "center" for i in reported) / len(reported),
+        "label_center_share": sum(i["region"] == "center" for i in labelled) / len(labelled),
+        "common_box": list(box),
+        "common_box_share": times / len(reported),
+    }
+
+
 def score(
     truths: list[Report], guesses: list[Report | None], *, resamples: int = 1000
 ) -> dict[str, Any]:
@@ -171,6 +197,7 @@ def score(
         },
         "defect_f1": 2 * correct / (len(ious) + reported),
         "fully_right": sum(map(is_fully_right, truths, guesses)) / len(truths),
+        "boxes": _box_habits(truths, guesses),
         "confusion": confusion.tolist(),
         "confusion_images": int(confusion.sum()),
     }

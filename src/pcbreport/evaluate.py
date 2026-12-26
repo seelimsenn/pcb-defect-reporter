@@ -19,6 +19,7 @@ from pcbreport.metrics import (
     constant_baseline,
     read_prediction,
     read_shape,
+    read_type_names,
     recover_report,
     score,
 )
@@ -51,6 +52,11 @@ def evaluate(split: str, limit: int, data_dir: Path, predictions: Path) -> dict[
         if system == "base":
             loose = score(truths, [recover_report(raw) for raw in raws])
             scores[system]["forgiving"] = {k: loose[k] for k in ("valid_json", "macro_f1")}
+            # It answers in free text, so also read which types it names: the kindest "before".
+            named = score(truths, [read_type_names(raw) for raw in raws])
+            scores[system]["named"] = {
+                k: named[k] for k in ("macro_f1", "macro_f1_ci", "per_type_f1")
+            }
         elif system == "base_json":
             # The forced format cannot demand a box with an area, and the untrained model
             # writes flat ones. Scoring its types anyway makes the "before" side fairer.
@@ -68,27 +74,40 @@ def evaluate(split: str, limit: int, data_dir: Path, predictions: Path) -> dict[
     }
 
 
+def _type_score(s: dict[str, Any]) -> str:
+    low, high = s["macro_f1_ci"]
+    return f"{s['macro_f1']:.3f} ({low:.3f} to {high:.3f})"
+
+
+def _row(title: str, s: dict[str, Any], valid: str | None = None) -> str:
+    away = s["location"]["off_center_hit_rate"]
+    return (
+        f"| {title} | {valid or format(s['valid_json'], '.1%')} | {_type_score(s)} | "
+        f"{s['location']['hit_rate']:.1%} | {'n/a' if away is None else f'{away:.1%}'} | "
+        f"{s['defect_f1']:.3f} |"
+    )
+
+
 def markdown_table(result: dict[str, Any]) -> str:
     lines = [
         "| System | Valid report | Type, macro F1 (95% interval) | Place found | "
         "Place found, off-centre defects | Type and place, F1 |",
         "|---|---|---|---|---|---|",
     ]
-    rows = [(title, result["systems"].get(name)) for name, title in SYSTEMS.items()]
-    forced = result["systems"].get("base_json", {}).get("forgiving")
-    if forced:
-        place = list(SYSTEMS).index("base_json") + 1
-        rows.insert(place, (f"{SYSTEMS['base_json']}, box rule ignored", forced))
-    for title, s in rows:
+    for name, title in SYSTEMS.items():
+        s = result["systems"].get(name)
         if s is None:
             continue
-        low, high = s["macro_f1_ci"]
-        away = s["location"]["off_center_hit_rate"]
-        lines.append(
-            f"| {title} | {s['valid_json']:.1%} | {s['macro_f1']:.3f} ({low:.3f} to {high:.3f}) | "
-            f"{s['location']['hit_rate']:.1%} | {'n/a' if away is None else f'{away:.1%}'} | "
-            f"{s['defect_f1']:.3f} |"
-        )
+        lines.append(_row(title, s))
+        if "named" in s:
+            score_of_names = _type_score(s["named"])
+            lines.append(
+                f"| {title}, type names read from its text | n/a | {score_of_names} "
+                "| n/a | n/a | n/a |"
+            )
+        if name == "base_json" and "forgiving" in s:
+            # Its boxes may have no area, so "valid" does not apply to this reading.
+            lines.append(_row(f"{title}, box rule ignored", s["forgiving"], valid="n/a"))
     return "\n".join(lines)
 
 
