@@ -112,8 +112,11 @@ def make_dataset(root):
 
 
 def outputs(data, splits):
-    paths = [*sorted((data / "processed").glob("*.jsonl")), splits / "eval_views.csv",
-             splits / "stats.json"]
+    paths = [
+        *sorted((data / "processed").glob("*.jsonl")),
+        splits / "eval_views.csv",
+        splits / "stats.json",
+    ]
     return {p.name: p.read_bytes() for p in paths}
 
 

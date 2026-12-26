@@ -84,9 +84,7 @@ def _centred(box: list[float], frame: list[int]) -> bool:
     fx1, fy1, fx2, fy2 = frame
     dx = (box[0] + box[2]) / 2 - (fx1 + fx2) / 2
     dy = (box[1] + box[3]) / 2 - (fy1 + fy2) / 2
-    return (
-        abs(dx) <= CENTRE_TOLERANCE * (fx2 - fx1) and abs(dy) <= CENTRE_TOLERANCE * (fy2 - fy1)
-    )
+    return abs(dx) <= CENTRE_TOLERANCE * (fx2 - fx1) and abs(dy) <= CENTRE_TOLERANCE * (fy2 - fy1)
 
 
 def _iou(a: list[float], b: list[float]) -> float:
@@ -173,15 +171,18 @@ def prepare(data_dir: Path = Path("data"), splits_dir: Path = Path("splits")) ->
             continue
         row = make_row(name, split, annotations[name])
         if row is None:
-            skipped.append({"file_name": name, "split": split,
-                            "boxes": len(annotations[name]["labels"])})
+            skipped.append(
+                {"file_name": name, "split": split, "boxes": len(annotations[name]["labels"])}
+            )
         else:
             rows_by_split[split].append(row)
     for split, rows in rows_by_split.items():
         # A fixed shuffle, so that the first N rows of a file are an unbiased sample.
         rows.sort(key=lambda row: _stable_hash(f"order:{SEED}:{row['file_name']}"))
-        _write(data_dir / "processed" / f"{split}.jsonl",
-               [json.dumps(row, ensure_ascii=False) for row in rows])
+        _write(
+            data_dir / "processed" / f"{split}.jsonl",
+            [json.dumps(row, ensure_ascii=False) for row in rows],
+        )
     views = [
         ",".join([row["file_name"], split, *map(str, row["window"])])
         for split in ("val", "test")

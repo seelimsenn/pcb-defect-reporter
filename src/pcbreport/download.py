@@ -16,10 +16,16 @@ from pathlib import Path, PurePosixPath
 
 from pcbreport.prepare import COCO, load_annotations
 
-ARCHIVE = ("DsPCBSD+.zip", "https://ndownloader.figshare.com/files/44069552",
-           "508334b65bdaea7336f4c1b5d5a80a81")
-SPLIT = ("v3_split.csv", "https://ndownloader.figshare.com/files/69941970",
-         "c377f7a6a42a41b508a2a92a7e5bf087")
+ARCHIVE = (
+    "DsPCBSD+.zip",
+    "https://ndownloader.figshare.com/files/44069552",
+    "508334b65bdaea7336f4c1b5d5a80a81",
+)
+SPLIT = (
+    "v3_split.csv",
+    "https://ndownloader.figshare.com/files/69941970",
+    "c377f7a6a42a41b508a2a92a7e5bf087",
+)
 
 
 class DownloadError(RuntimeError):
