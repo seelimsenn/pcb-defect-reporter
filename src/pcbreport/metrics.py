@@ -8,7 +8,14 @@ from typing import Any
 
 import numpy as np
 
-from pcbreport.schema import DEFECT_TYPES, ReportError, check_report, parse_report, region_of
+from pcbreport.schema import (
+    DEFECT_TYPES,
+    ReportError,
+    check_report,
+    check_shape,
+    parse_report,
+    region_of,
+)
 
 TYPES = list(DEFECT_TYPES)
 HIT_IOU = 0.3
@@ -33,6 +40,14 @@ def recover_report(raw: str) -> Report | None:
         except (ReportError, json.JSONDecodeError):
             start = raw.find("{", start + 1)
     return None
+
+
+def read_shape(raw: str) -> Report | None:
+    """Like the strict reading, but a box with no area is let through (it never hits)."""
+    try:
+        return check_shape(json.loads(raw))
+    except (ReportError, json.JSONDecodeError):
+        return None
 
 
 def box_iou(a: list[float], b: list[float]) -> float:
@@ -61,6 +76,18 @@ def match_boxes(
             result[i] = (j, iou)
             used.add(j)
     return result
+
+
+def is_fully_right(truth: Report, guess: Report | None) -> bool:
+    """Every defect named with its type and place, and nothing else."""
+    wanted, found = truth["defects"], guess["defects"] if guess else []
+    if len(wanted) != len(found):
+        return False
+    pairs = match_boxes([t["box"] for t in wanted], [g["box"] for g in found])
+    return all(
+        iou >= HIT_IOU and found[index]["type"] == item["type"]
+        for item, (index, iou) in zip(wanted, pairs, strict=True)
+    )
 
 
 def _far_from_middle(box: list[float]) -> bool:
@@ -143,6 +170,7 @@ def score(
             "off_center_hit_rate": float((ious[away] >= HIT_IOU).mean()) if away.any() else None,
         },
         "defect_f1": 2 * correct / (len(ious) + reported),
+        "fully_right": sum(map(is_fully_right, truths, guesses)) / len(truths),
         "confusion": confusion.tolist(),
         "confusion_images": int(confusion.sum()),
     }

@@ -92,12 +92,18 @@ def _no_duplicates(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def check_report(report: Any) -> dict[str, Any]:
-    """Return the report unchanged, or raise ReportError saying what is wrong."""
+def check_shape(report: Any) -> dict[str, Any]:
+    """Check what the JSON schema can say; it cannot say that a box must have an area."""
     problem = next(iter(_VALIDATOR.iter_errors(report)), None)
     if problem is not None:
         where = ".".join(str(p) for p in problem.absolute_path) or "report"
         raise ReportError(f"{where}: {problem.message}")
+    return report
+
+
+def check_report(report: Any) -> dict[str, Any]:
+    """Return the report unchanged, or raise ReportError saying what is wrong."""
+    check_shape(report)
     for index, item in enumerate(report["defects"]):
         x1, y1, x2, y2 = item["box"]
         if any(type(value) is not int for value in item["box"]):

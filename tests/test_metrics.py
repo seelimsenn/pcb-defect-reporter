@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from pcbreport.metrics import (
@@ -5,6 +7,7 @@ from pcbreport.metrics import (
     constant_baseline,
     match_boxes,
     read_prediction,
+    read_shape,
     recover_report,
     score,
 )
@@ -118,3 +121,23 @@ def test_defects_away_from_the_middle_are_also_counted_on_their_own():
     assert location["hit_rate"] == 0.5
     assert location["off_center_defects"] == 1
     assert location["off_center_hit_rate"] == 0
+
+
+def spur(box):
+    return {"type": "spur", "region": region_of(box), "box": box, "description": "x."}
+
+
+def test_read_shape_keeps_a_report_whose_only_fault_is_a_flat_box():
+    flat = json.dumps({"defects": [spur([0, 0, 100, 0])]})
+    assert read_prediction(flat)["report"] is None
+    assert read_shape(flat)["defects"][0]["type"] == "spur"
+    assert read_shape("a spur") is None
+    assert read_shape('{"defects": []}') is None
+    assert read_shape(flat.replace('"spur"', '"dent"')) is None
+
+
+def test_fully_right_needs_every_defect_in_type_and_place():
+    truth = {"defects": [spur([0, 0, 20, 20])]}
+    moved = {"defects": [spur([60, 60, 80, 80])]}
+    result = score([truth, truth], [truth, moved], resamples=10)
+    assert result["fully_right"] == 0.5

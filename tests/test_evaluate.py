@@ -51,6 +51,23 @@ def test_evaluate_refuses_an_incomplete_answer_file(setup):
         evaluate("test", 0, root / "data", answers)
 
 
+def test_forced_answers_are_also_scored_without_the_box_rule(setup):
+    root, answers = setup
+    flat = [json.dumps(report(kind, [0, 0, 9, 0])) for kind in ("spur", "open")]
+    lines = [json.dumps({"file_name": f"{i}.jpg", "raw": raw}) for i, raw in enumerate(flat)]
+    (answers / "test_base_json.jsonl").write_text("\n".join(lines) + "\n")
+
+    result = evaluate("test", 0, root / "data", answers)
+
+    forced = result["systems"]["base_json"]
+    assert forced["valid_json"] == 0 and forced["macro_f1"] == 0
+    assert forced["forgiving"]["macro_f1"] == 1
+    assert forced["forgiving"]["location"]["hit_rate"] == 0
+    assert "confusion" not in forced["forgiving"]
+    row = "| Before training, format forced, box rule ignored | 100.0% | 1.000 "
+    assert row in markdown_table(result)
+
+
 def test_table_lists_the_systems(setup):
     root, answers = setup
     table = markdown_table(evaluate("test", 0, root / "data", answers))

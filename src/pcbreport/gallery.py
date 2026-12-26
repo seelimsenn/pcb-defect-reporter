@@ -16,7 +16,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from pcbreport.metrics import HIT_IOU, TYPES, Report, match_boxes, read_prediction
+from pcbreport.metrics import TYPES, Report, is_fully_right, read_prediction
 from pcbreport.model import MODEL_ID, ROOT, Reporter
 from pcbreport.predict import read_answers
 from pcbreport.rows import load_rows, render
@@ -24,15 +24,7 @@ from pcbreport.rows import load_rows, render
 
 def verdict(truth: Report, guess: Report | None) -> str:
     """Say "right" when the report names the same defects in the same places, else "wrong"."""
-    wanted, found = truth["defects"], guess["defects"] if guess else []
-    if len(wanted) != len(found):
-        return "wrong"
-    pairs = match_boxes([t["box"] for t in wanted], [g["box"] for g in found])
-    same = all(
-        iou >= HIT_IOU and found[index]["type"] == item["type"]
-        for item, (index, iou) in zip(wanted, pairs, strict=True)
-    )
-    return "right" if same else "wrong"
+    return "right" if is_fully_right(truth, guess) else "wrong"
 
 
 def choose(rows: list[dict], answers: dict[str, str]) -> list[dict]:

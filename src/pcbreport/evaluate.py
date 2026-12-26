@@ -14,7 +14,14 @@ import json
 from pathlib import Path
 from typing import Any
 
-from pcbreport.metrics import TYPES, constant_baseline, read_prediction, recover_report, score
+from pcbreport.metrics import (
+    TYPES,
+    constant_baseline,
+    read_prediction,
+    read_shape,
+    recover_report,
+    score,
+)
 from pcbreport.predict import read_answers
 from pcbreport.rows import load_rows
 
@@ -44,6 +51,12 @@ def evaluate(split: str, limit: int, data_dir: Path, predictions: Path) -> dict[
         if system == "base":
             loose = score(truths, [recover_report(raw) for raw in raws])
             scores[system]["forgiving"] = {k: loose[k] for k in ("valid_json", "macro_f1")}
+        elif system == "base_json":
+            # The forced format cannot demand a box with an area, and the untrained model
+            # writes flat ones. Scoring its types anyway makes the "before" side fairer.
+            loose = score(truths, [read_shape(raw) for raw in raws])
+            del loose["confusion"]
+            scores[system]["forgiving"] = loose
     confusion = {name: values.pop("confusion") for name, values in scores.items()}
     return {
         "split": split,
@@ -61,10 +74,14 @@ def markdown_table(result: dict[str, Any]) -> str:
         "Place found, off-centre defects | Type and place, F1 |",
         "|---|---|---|---|---|---|",
     ]
-    for name, title in SYSTEMS.items():
-        if name not in result["systems"]:
+    rows = [(title, result["systems"].get(name)) for name, title in SYSTEMS.items()]
+    forced = result["systems"].get("base_json", {}).get("forgiving")
+    if forced:
+        place = list(SYSTEMS).index("base_json") + 1
+        rows.insert(place, (f"{SYSTEMS['base_json']}, box rule ignored", forced))
+    for title, s in rows:
+        if s is None:
             continue
-        s = result["systems"][name]
         low, high = s["macro_f1_ci"]
         away = s["location"]["off_center_hit_rate"]
         lines.append(
