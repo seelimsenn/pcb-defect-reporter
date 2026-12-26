@@ -19,6 +19,21 @@ function picture(url, alt, marks) {
   return { figure, board };
 }
 
+/** "3 fare ısırığı" instead of the same name three times over. */
+export function countNames(types, lang) {
+  const counts = new Map();
+  for (const type of types) counts.set(type, (counts.get(type) ?? 0) + 1);
+  const repeated = counts.size < types.length;
+  return [...counts]
+    .map(([type, n]) => {
+      const name = TYPES[type][lang][0];
+      if (!repeated) return name;
+      const low = name.toLocaleLowerCase(lang);
+      return lang === "tr" ? `${n} ${low}` : `${n} × ${low}`;
+    })
+    .join(", ");
+}
+
 export function renderTypes(list, gallery, lang) {
   list.replaceChildren(
     ...(gallery.types ?? []).map((example) => {
@@ -109,7 +124,7 @@ export function renderMisses(list, gallery, lang, marksFor) {
   const t = TEXT[lang];
   const misses = gallery.items.filter((item) => item.section === "miss");
   $("misses").hidden = !misses.length;
-  const names = (items) => items.map((d) => TYPES[d.type][lang][0]).join(", ") || t.nothingShort;
+  const names = (items) => countNames(items.map((d) => d.type), lang) || t.nothingShort;
   list.replaceChildren(
     ...misses.map((item) => {
       const marks = marksFor(item, "new", { truth: true, labels: false });

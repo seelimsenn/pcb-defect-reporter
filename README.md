@@ -4,7 +4,7 @@ Give it a close-up photo of a bare circuit board and it says which defect is on 
 
 ![The web page: a board photo with one box and the name of the defect](docs/screenshot.png)
 
-*A real screenshot. The opening photo is chosen by a fixed rule among the examples the finder got fully right. It does not get every photo right: see [Results](#results).*
+*A real screenshot. The opening photo is chosen by a fixed rule, not by hand: the first in a fixed random order of the test photos that the finder got fully right and whose flaw is large enough to see (its longest side at least 12% of the photo). It does not get every photo right: see [Results](#results).*
 
 ## Results
 
@@ -111,7 +111,7 @@ The page's examples are rebuilt with `uv run python -m pcbreport.gallery`.
 
 **From candidates to a report.** The finder proposes many boxes with a score. A box is kept at a score of 0.48 or more (chosen on validation), overlapping boxes count as one, and at most four are reported.
 
-**The page.** The photos are 226 pixels wide or smaller cuts of them. They are enlarged with a plain resampling and a light sharpening; nothing is generated. The examples are picked without looking: test photos in one random order with seed 2026, the first twelve as examples, the next four wrong ones under "where it goes wrong" (`gallery.py`).
+**The page.** The photos are 226 pixels wide or smaller cuts of them. They are enlarged with a plain resampling and a light sharpening; nothing is generated. The examples are picked without looking: test photos in one random order with seed 2026, the first twelve as examples, the next four wrong ones under "where it goes wrong" (`gallery.py`). The opening photo, also used to show the steps, is the first in that order that is both fully right and easy to see: every flaw's longest side is at least 12% of the photo. That makes it an easy, successful case, not a typical one.
 
 **Turkish type names.** "Kısa devre", "Açık devre", "Fare ısırığı" and "Çıkıntı" follow Turkish papers on circuit board inspection ([EJOSAT](https://dergipark.org.tr/en/pub/ejosat/issue/72892/1178188), [MAUN Journal of Science](https://dergipark.org.tr/tr/pub/msufbd/article/1908942)). Sources differ for spurious copper; "Bakır artığı" is used. No Turkish source was found for hole breakout, conductor scratch and the two foreign object types, so those names are plain translations.
 

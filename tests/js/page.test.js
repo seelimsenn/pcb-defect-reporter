@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ease, pairKeys, tally } from "../../src/pcbreport/app/web/js/board.js";
 import { regionOf } from "../../src/pcbreport/app/web/js/how.js";
+import { countNames } from "../../src/pcbreport/app/web/js/sections.js";
 import { TEXT, TYPES } from "../../src/pcbreport/app/web/js/text.js";
 
 const box = (x, y) => ({ box: [x - 4, y - 4, x + 4, y + 4] });
@@ -57,4 +58,11 @@ test("a mistake is counted as missed, extra or wrongly named", () => {
   assert.deepEqual(tally([at("open", 10)], [at("short", 12)]), { missed: 0, extra: 0, wrongType: 1 });
   assert.deepEqual(tally([at("open", 10), at("spur", 60)], [at("open", 10)]), { missed: 1, extra: 0, wrongType: 0 });
   assert.deepEqual(tally([at("open", 10)], [at("open", 70)]), { missed: 1, extra: 1, wrongType: 0 });
+});
+
+test("a type found several times is counted, not repeated", () => {
+  assert.equal(countNames(["mouse_bite", "mouse_bite", "mouse_bite"], "tr"), "3 fare ısırığı");
+  assert.equal(countNames(["spur", "open", "spur"], "tr"), "2 çıkıntı, 1 açık devre");
+  assert.equal(countNames(["short", "open"], "tr"), "Kısa devre, Açık devre");
+  assert.equal(countNames(["short", "short"], "en"), "2 × short");
 });

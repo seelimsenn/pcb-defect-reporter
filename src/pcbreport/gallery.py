@@ -3,7 +3,8 @@
 Nothing is picked by hand. The test photos are put in one random order with a fixed seed:
 
 * the first SAMPLES of that order are the examples, right or wrong;
-* the opening photo is the first of those that the new method got fully right;
+* the opening photo is the first in that order that the new method got fully right and whose
+  flaws are all large enough to see at a glance;
 * "where it goes wrong" shows the next MISSES photos in the order that it did not get right;
 * each of the nine types is shown by the next photo that has exactly one flaw, of that type,
   large enough to see (its frame is the dataset's label, not an answer).
@@ -58,27 +59,33 @@ def random_order(rows: list[dict], seed: int = SEED) -> list[dict]:
     return order
 
 
+def easy_to_see(row: dict) -> bool:
+    boxes = [item["box"] for item in row["report"]["defects"]]
+    return all(max(x2 - x1, y2 - y1) >= EASY_TO_SEE for x1, y1, x2, y2 in boxes)
+
+
 def plan(order: list[dict], right: dict[str, bool]) -> dict[str, list[dict]]:
     """Which photo goes where. `right` says, by file name, whether the new method got it."""
+    hero = next((r for r in order if right[r["file_name"]] and easy_to_see(r)), order[0])
     samples = order[:SAMPLES]
     rest = order[SAMPLES:]
     misses = [row for row in rest if not right[row["file_name"]]][:MISSES]
-    taken = {row["file_name"] for row in samples + misses}
+    taken = {row["file_name"] for row in [hero, *samples, *misses]}
     types = []
     for kind in TYPES:
         for row in rest:
             items = row["report"]["defects"]
-            box = items[0]["box"]
             if (
                 row["file_name"] not in taken
                 and len(items) == 1
                 and items[0]["type"] == kind
-                and max(box[2] - box[0], box[3] - box[1]) >= EASY_TO_SEE
+                and easy_to_see(row)
             ):
                 types.append(row)
                 taken.add(row["file_name"])
                 break
-    hero = next((row for row in samples if right[row["file_name"]]), samples[0])
+    # The opening photo leads the examples, so that its thumbnail is on the first screen.
+    samples = [hero, *(row for row in samples if row is not hero)]
     return {"sample": samples, "miss": misses, "type": types, "hero": [hero]}
 
 
@@ -115,11 +122,12 @@ def main(argv: list[str] | None = None) -> None:
         return report_from(kept, side, side)
 
     right: dict[str, bool] = {}
-    misses = 0
+    misses, opening = 0, False
     for index, row in enumerate(order):  # only as far down the order as the plan needs
         right[row["file_name"]] = is_fully_right(row["report"], answer(row))
         misses += index >= SAMPLES and not right[row["file_name"]]
-        if misses >= MISSES:
+        opening = opening or (right[row["file_name"]] and easy_to_see(row))
+        if misses >= MISSES and opening:
             break
     for row in order:
         right.setdefault(row["file_name"], True)
@@ -152,6 +160,8 @@ def main(argv: list[str] | None = None) -> None:
                 side = row["window"][2] - row["window"][0]
                 render(row, data).save(images / f"{name}_pixels.png", optimize=True)
                 item["pixels"] = f"images/{name}_pixels.png"
+                item["proposed"] = len(candidates(row))
+                item["scores"] = [round(c["score"], 2) for c in keep(candidates(row), threshold)]
                 item["candidates"] = [
                     {"box": shares_of(c["box"], side, side), "score": round(c["score"], 3)}
                     for c in candidates(row)

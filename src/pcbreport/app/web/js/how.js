@@ -50,8 +50,23 @@ export function setupHow(state, marksFor) {
     lens.style.top = cy < 50 ? "58%" : "-4%";
   };
 
+  const number = (value) => value.toLocaleString(state.lang, { maximumFractionDigits: 2 });
+
+  const figure = (value, note, className = "big") => [
+    Object.assign(document.createElement("span"), { className, textContent: number(value) }),
+    Object.assign(document.createElement("span"), { className: "small", textContent: note }),
+  ];
+
+  /** The right side: each step's own numbers, then the report's words. */
   const written = () => {
     const t = TEXT[state.lang];
+    const threshold = state.results?.settings.threshold;
+    if (step === 0) return $("written").replaceChildren(...figure(item.proposed, t.proposed));
+    if (step === 1 && threshold) {
+      const scores = new Intl.ListFormat(state.lang).format(item.scores.map(number));
+      const note = t.kept(item.scores.length, scores, number(threshold));
+      return $("written").replaceChildren(...figure(item.scores.length, note, "big is-new"));
+    }
     $("written").replaceChildren(
       ...item.new.flatMap((d) => {
         const [name, what] = TYPES[d.type][state.lang];
@@ -73,6 +88,7 @@ export function setupHow(state, marksFor) {
     for (const [i, li] of [...$("steps").children].entries()) li.classList.toggle("on", i === step);
     board.draw(boxes(), { animate });
     magnify();
+    written();
   };
 
   const scrolled = () => {
@@ -84,10 +100,9 @@ export function setupHow(state, marksFor) {
   const render = () => {
     const t = TEXT[state.lang];
     board.show(`/examples/${item.image}`, t.photo);
-    $("step1-note").textContent = t.step1Note(item.candidates.length);
+    $("step1-note").textContent = t.step1Note(item.proposed, item.candidates.length);
     const threshold = state.results?.settings.threshold;
-    $("step2-note").textContent = threshold ? t.step2Note(threshold.toLocaleString(state.lang, { maximumFractionDigits: 2 })) : "";
-    written();
+    $("step2-note").textContent = threshold ? t.step2Note(number(threshold)) : "";
     show(Math.max(0, step), false);
   };
 

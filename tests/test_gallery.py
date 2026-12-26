@@ -25,8 +25,8 @@ def test_examples_are_the_first_of_the_order_right_or_wrong():
     order = random_order(rows())
     right = {r["file_name"]: i % 3 != 0 for i, r in enumerate(order)}
     chosen = plan(order, right)
-    assert chosen["sample"] == order[:SAMPLES]
     assert chosen["hero"] == [order[1]]  # the first one the new method got right
+    assert chosen["sample"] == [order[1], order[0], *order[2:SAMPLES]]
     assert len(chosen["miss"]) == MISSES
     assert not any(right[r["file_name"]] for r in chosen["miss"])
 
@@ -43,6 +43,14 @@ def test_tiny_flaws_are_not_used_to_explain_a_type():
     order = [row(i, "open", (10, 10, 14, 13)) for i in range(30)] + [row(99, "open")]
     chosen = plan(order, {r["file_name"]: False for r in order})
     assert [r["file_name"] for r in chosen["type"]] == ["099.jpg"]
+
+
+def test_the_opening_photo_has_flaws_large_enough_to_see():
+    order = [row(i, "open", (10, 10, 14, 13)) for i in range(SAMPLES + 3)] + [row(99, "open")]
+    chosen = plan(order, {r["file_name"]: True for r in order})
+    assert chosen["hero"] == [order[-1]]
+    assert chosen["sample"] == [order[-1], *order[:SAMPLES]]
+    assert "099.jpg" not in [r["file_name"] for r in chosen["type"]]
 
 
 def test_enlarging_keeps_the_shape():
