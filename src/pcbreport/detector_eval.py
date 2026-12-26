@@ -10,12 +10,17 @@ Run on validation first (it chooses the threshold and the method), then once on 
 
     python -m pcbreport.detector_eval val
     python -m pcbreport.detector_eval test
+
+`val` also needs the first method's answers on the validation photos:
+`python -m pcbreport.predict --split val --system tuned`.
 """
 
 from __future__ import annotations
 
 import argparse
 import contextlib
+import functools
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -151,24 +156,44 @@ def type_in_middle(raw: str) -> str | None:
     return nearest["type"]
 
 
+def cache_key(file_name: str, box: list[float], share: float, adapter: str) -> str:
+    """Names one question exactly, so a saved answer is never reused for another cut."""
+    place = ",".join(str(round(v)) for v in box)
+    return f"{file_name}@{place}@{share}@{adapter}"
+
+
+@functools.cache
+def _adapter_tag() -> str:
+    from pcbreport.model import ADAPTER_DIR
+
+    weights = b"".join(p.read_bytes() for p in sorted(ADAPTER_DIR.glob("*.safetensors")))
+    return hashlib.sha256(weights).hexdigest()[:12]
+
+
+@functools.cache
+def _reporter():
+    from pcbreport.model import Reporter
+
+    return Reporter.load()
+
+
 def ask_types(found, rows, threshold, data_dir: Path, share: float, out: Path) -> list:
     """For every reported box, what the trained language model calls it. Answers are kept in
     `out`, so an interrupted run continues."""
-    from pcbreport.model import Reporter
     from pcbreport.predict import read_answers
 
     wanted = []
     for items, row in zip(found, rows, strict=True):
         view = None
-        for number, item in enumerate(keep(items, threshold)):
-            key = f"{row['file_name']}#{number}"
+        for item in keep(items, threshold):
+            key = cache_key(row["file_name"], item["box"], share, _adapter_tag())
             view = view or render(row, data_dir)
             wanted.append((key, view, item["box"]))
     known = read_answers(out)
     todo = [w for w in wanted if w[0] not in known]
     if todo:
         out.parent.mkdir(parents=True, exist_ok=True)
-        reporter = Reporter.load()
+        reporter = _reporter()
         with open(out, "a", encoding="utf-8") as lines:
             for i in range(0, len(todo), 8):
                 part = todo[i : i + 8]
