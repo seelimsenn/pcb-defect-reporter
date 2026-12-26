@@ -1,5 +1,7 @@
 // Every sentence on the page, in both languages, and the nine defect types.
-// "what" describes how the defect looks; "why" says in general why it matters on a board.
+// "what" describes how the defect looks; "why" says what it can do to a board. Both follow the
+// definitions in the dataset paper (Lv et al., Scientific Data 11, 811, 2024). The paper names no
+// effect for the two foreign-object types, so their second line says what the paper counts in them.
 // Neither is a judgement about one photo: the finder gives only a type and a place.
 
 export const TYPES = {
@@ -8,36 +10,36 @@ export const TYPES = {
     tr: ["Kısa devre", "İki yol arasında istenmeyen bakır köprü.", "Akım gitmemesi gereken yola geçebilir."],
   },
   spur: {
-    en: ["Spur", "A pointed piece of copper sticking out of a conductor's edge.", "It narrows the gap to the next conductor."],
-    tr: ["Çıkıntı", "Yolun kenarından dışarı taşan sivri bakır.", "Komşu yola olan boşluğu daraltır."],
+    en: ["Spur", "A pointed piece of copper sticking out of a conductor's edge.", "It can reach the next conductor and cause a short."],
+    tr: ["Çıkıntı", "Yolun kenarından dışarı taşan sivri bakır.", "Komşu yola değip kısa devreye yol açabilir."],
   },
   spurious_copper: {
-    en: ["Spurious copper", "Copper left over where there should be none.", "It eats into the insulating gap."],
-    tr: ["Bakır artığı", "Olmaması gereken yerde kalmış bakır parçası.", "Yollar arasındaki yalıtım boşluğunu azaltır."],
+    en: ["Spurious copper", "Copper left over where there should be none.", "It can make wrong connections or a short."],
+    tr: ["Bakır artığı", "Olmaması gereken yerde kalmış bakır parçası.", "Yanlış bağlantıya ya da kısa devreye yol açabilir."],
   },
   open: {
     en: ["Open", "A break in a conductor.", "Current cannot get across."],
     tr: ["Açık devre", "İletken yolda kopukluk.", "Akım karşıya geçemez."],
   },
   mouse_bite: {
-    en: ["Mouse bite", "A small notch bitten out of a conductor's edge.", "The conductor is thinner at that point."],
-    tr: ["Fare ısırığı", "Yolun kenarında küçük bir çentik.", "Yol o noktada incelir."],
+    en: ["Mouse bite", "A small notch bitten out of a conductor's edge.", "The connection can be poor or close to breaking."],
+    tr: ["Fare ısırığı", "Yolun kenarında küçük bir çentik.", "Bağlantı zayıflayabilir, kopmaya yaklaşabilir."],
   },
   hole_breakout: {
-    en: ["Hole breakout", "A drilled hole that has slipped to the edge of its copper ring.", "Less copper is left to solder to."],
-    tr: ["Delik kaçıklığı", "Delik, çevresindeki bakır halkanın ortasından kayıp kenarını kesmiş.", "Lehimin tutunacağı bakır azalır."],
+    en: ["Hole breakout", "A drilled hole that has slipped to the edge of its copper ring.", "The hole may not work properly, above all where it joins the layers of a board."],
+    tr: ["Delik kaçıklığı", "Delik, çevresindeki bakır halkanın ortasından kayıp kenarını kesmiş.", "Delik görevini tam yapamayabilir; katmanları birbirine bağlayan kartlarda bu önemli."],
   },
   conductor_scratch: {
-    en: ["Conductor scratch", "Scratch lines on a conductor.", "They can thin the copper."],
-    tr: ["Yol çiziği", "İletken yolun üstünde çizik izleri.", "Bakırı inceltebilir."],
+    en: ["Conductor scratch", "Scratch lines on a conductor.", "The connection can suffer and the board becomes less reliable."],
+    tr: ["Yol çiziği", "İletken yolun üstünde çizik izleri.", "Bağlantıyı bozabilir, kartın güvenilirliğini düşürür."],
   },
   conductor_foreign_object: {
-    en: ["Foreign matter on copper", "Dirt, a bubble or a stain on a conductor.", "Solder and coating may not stick well."],
-    tr: ["Yolda yabancı madde", "İletken yolun üstünde kir, kabarcık ya da leke.", "Lehim ve kaplama iyi tutmayabilir."],
+    en: ["Foreign matter on copper", "Dirt, a bubble or a stain on a conductor.", "Oil, oxide, chemical residue and fingerprints count as this too."],
+    tr: ["Yolda yabancı madde", "İletken yolun üstünde kir, kabarcık ya da leke.", "Yağ, oksit, kimyasal artığı ve parmak izi de buna girer."],
   },
   base_material_foreign_object: {
-    en: ["Foreign matter on the base", "Dirt, a chip or a stain on the material between conductors.", "If it conducts, it weakens the insulation."],
-    tr: ["Tabanda yabancı madde", "Yolların arasındaki zeminde kir, parçacık ya da leke.", "İletken bir şeyse yalıtımı zayıflatır."],
+    en: ["Foreign matter on the base", "Dirt, a chip or a stain on the material between conductors.", "Grease, glue and corrosion count as this too, and so does matter inside a hole."],
+    tr: ["Tabanda yabancı madde", "Yolların arasındaki zeminde kir, parçacık ya da leke.", "Gres, yapıştırıcı, paslanma ve delik içindeki yabancı maddeler de buna girer."],
   },
 };
 
@@ -78,6 +80,9 @@ export const TEXT = {
     rowPlace: "Flaws placed correctly",
     rowType: "Type score (average over the nine types)",
     rowFull: "Photos with the whole report right",
+    rowPlaceHow: "The box counts when the area it shares with the labelled box is at least 30 % of the area the two cover together.",
+    rowTypeHow: "Which types are on the photo, wherever they are. Rare types weigh as much as common ones.",
+    rowFullHow: "Every flaw with its type and place, and nothing extra.",
     resultsNote: (f) => `The new method still misses: ${f} of every 100 labelled flaws are not placed. The old test set was looked at once before, when the old method was measured.`,
     details: "Details",
     detailMap: "Object detection score (mAP50) on whole test photos, next to the two models in the dataset's paper. The paper used far larger models and larger inputs, and split the photos at random, so this is a yardstick, not a ranking.",
@@ -145,6 +150,9 @@ export const TEXT = {
     rowPlace: "Yeri doğru bulunan kusur",
     rowType: "Tür puanı (dokuz türün ortalaması)",
     rowFull: "Raporu baştan sona doğru fotoğraf",
+    rowPlaceHow: "İki kutunun ortak alanı, birlikte kapladıkları alanın en az %30'uysa yer doğru sayılır.",
+    rowTypeHow: "Fotoğrafta hangi türlerin olduğu; yerine bakılmaz. Az görülen türler de sık görülenler kadar sayılır.",
+    rowFullHow: "Her kusur türüyle ve yeriyle doğru, fazladan hiçbir şey yok.",
     resultsNote: (f) => `Yeni yöntem de kaçırıyor: her 100 etiketli kusurun ${f} tanesinin yeri bulunamıyor. Test bölümüne daha önce, eski yöntem ölçülürken bir kez bakılmıştı.`,
     details: "Ayrıntılar",
     detailMap: "Tam test fotoğraflarında nesne bulma puanı (mAP50), veri setinin makalesindeki iki modelin yanında. Makale çok daha büyük modeller ve girdiler kullandı ve fotoğrafları rastgele böldü; yani bu bir sıralama değil, bir ölçü çubuğu.",

@@ -41,9 +41,9 @@ export function renderResults(results, lang) {
   const after = results.systems[results.settings.method];
   $("results-lead").textContent = t.resultsLead(results.test_images.toLocaleString(lang));
   const rows = [
-    [t.rowPlace, (s) => s.location.hit_rate],
-    [t.rowType, (s) => s.macro_f1],
-    [t.rowFull, (s) => s.fully_right],
+    [t.rowPlace, (s) => s.location.hit_rate, t.rowPlaceHow],
+    [t.rowType, (s) => s.macro_f1, t.rowTypeHow],
+    [t.rowFull, (s) => s.fully_right, t.rowFullHow],
   ];
   $("numbers").replaceChildren(
     el(
@@ -53,11 +53,11 @@ export function renderResults(results, lang) {
       el(
         "tbody",
         {},
-        ...rows.map(([name, value]) =>
+        ...rows.map(([name, value, how]) =>
           el(
             "tr",
             {},
-            el("th", { scope: "row", textContent: name }),
+            el("th", { scope: "row" }, el("span", { textContent: name }), el("small", { textContent: how })),
             el("td", { className: "is-old", textContent: out100(value(before)) }),
             el("td", { className: "is-new", textContent: out100(value(after)) }),
           ),
