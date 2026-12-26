@@ -1,0 +1,556 @@
+{
+ "split": "test",
+ "test_images": 1819,
+ "settings": {
+  "threshold": 0.48,
+  "method": "finder",
+  "chosen_on": "val"
+ },
+ "systems": {
+  "majority": {
+   "images": 1819,
+   "defects": 3042,
+   "valid_json": 1.0,
+   "macro_f1": 0.04071246819338423,
+   "macro_f1_ci": [
+    0.03798237617745366,
+    0.04344391408819721
+   ],
+   "per_type_f1": {
+    "short": 0.0,
+    "spur": 0.366412213740458,
+    "spurious_copper": 0.0,
+    "open": 0.0,
+    "mouse_bite": 0.0,
+    "hole_breakout": 0.0,
+    "conductor_scratch": 0.0,
+    "conductor_foreign_object": 0.0,
+    "base_material_foreign_object": 0.0
+   },
+   "images_per_type": {
+    "short": 101,
+    "spur": 408,
+    "spurious_copper": 245,
+    "open": 273,
+    "mouse_bite": 351,
+    "hole_breakout": 249,
+    "conductor_scratch": 271,
+    "conductor_foreign_object": 219,
+    "base_material_foreign_object": 281
+   },
+   "location": {
+    "mean_iou": 0.056142104481203346,
+    "hit_rate": 0.05818540433925049,
+    "hit_rate_50": 0.01413543721236029,
+    "region_accuracy": 0.35733070348454965,
+    "off_center_defects": 2366,
+    "off_center_hit_rate": 0.0008453085376162299
+   },
+   "defect_f1": 0.00781732153877803,
+   "fully_right": 0.007146783947223749,
+   "boxes": {
+    "center_share": 1.0,
+    "label_center_share": 0.41124260355029585,
+    "common_box": [
+     42,
+     42,
+     57,
+     57
+    ],
+    "common_box_share": 1.0
+   },
+   "confusion": [
+    [
+     0,
+     46,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     349,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     76,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     82,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     208,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     180,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     187,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     72,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     128,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "confusion_images": 1328,
+   "found_nothing": 0.0
+  },
+  "old": {
+   "images": 1819,
+   "defects": 3042,
+   "valid_json": 1.0,
+   "macro_f1": 0.5826361788555982,
+   "macro_f1_ci": [
+    0.5612348108272013,
+    0.6014402985316613
+   ],
+   "per_type_f1": {
+    "short": 0.2923076923076923,
+    "spur": 0.5443645083932853,
+    "spurious_copper": 0.6177215189873417,
+    "open": 0.4668094218415418,
+    "mouse_bite": 0.500823723228995,
+    "hole_breakout": 0.8930041152263375,
+    "conductor_scratch": 0.8527724665391969,
+    "conductor_foreign_object": 0.4107142857142857,
+    "base_material_foreign_object": 0.6652078774617067
+   },
+   "images_per_type": {
+    "short": 101,
+    "spur": 408,
+    "spurious_copper": 245,
+    "open": 273,
+    "mouse_bite": 351,
+    "hole_breakout": 249,
+    "conductor_scratch": 271,
+    "conductor_foreign_object": 219,
+    "base_material_foreign_object": 281
+   },
+   "location": {
+    "mean_iou": 0.09537972105284424,
+    "hit_rate": 0.13280736357659434,
+    "hit_rate_50": 0.055884286653517426,
+    "region_accuracy": 0.3819855358316897,
+    "off_center_defects": 2366,
+    "off_center_hit_rate": 0.06551141166525781
+   },
+   "defect_f1": 0.1149090909090909,
+   "fully_right": 0.1011544804837823,
+   "boxes": {
+    "center_share": 0.630187144019528,
+    "label_center_share": 0.41124260355029585,
+    "common_box": [
+     46,
+     46,
+     54,
+     54
+    ],
+    "common_box_share": 0.38323840520748575
+   },
+   "confusion": [
+    [
+     9,
+     17,
+     0,
+     9,
+     6,
+     1,
+     1,
+     1,
+     2,
+     0
+    ],
+    [
+     4,
+     199,
+     11,
+     31,
+     52,
+     13,
+     11,
+     11,
+     17,
+     0
+    ],
+    [
+     0,
+     15,
+     58,
+     3,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     14,
+     0,
+     40,
+     21,
+     1,
+     1,
+     4,
+     1,
+     0
+    ],
+    [
+     0,
+     44,
+     4,
+     22,
+     125,
+     1,
+     4,
+     6,
+     2,
+     0
+    ],
+    [
+     0,
+     8,
+     0,
+     0,
+     0,
+     171,
+     1,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     8,
+     0,
+     1,
+     1,
+     0,
+     174,
+     3,
+     0,
+     0
+    ],
+    [
+     1,
+     7,
+     2,
+     5,
+     7,
+     0,
+     3,
+     46,
+     1,
+     0
+    ],
+    [
+     1,
+     6,
+     2,
+     1,
+     1,
+     1,
+     0,
+     9,
+     107,
+     0
+    ]
+   ],
+   "confusion_images": 1328,
+   "found_nothing": 0.0
+  },
+  "finder": {
+   "images": 1819,
+   "defects": 3042,
+   "valid_json": 0.9807586586036283,
+   "macro_f1": 0.8420498965704745,
+   "macro_f1_ci": [
+    0.8276078973193639,
+    0.8549536819446577
+   ],
+   "per_type_f1": {
+    "short": 0.8359788359788359,
+    "spur": 0.8902589395807645,
+    "spurious_copper": 0.7476635514018691,
+    "open": 0.88671875,
+    "mouse_bite": 0.8413173652694611,
+    "hole_breakout": 0.9574036511156186,
+    "conductor_scratch": 0.8982035928143712,
+    "conductor_foreign_object": 0.6703296703296703,
+    "base_material_foreign_object": 0.8505747126436781
+   },
+   "images_per_type": {
+    "short": 101,
+    "spur": 408,
+    "spurious_copper": 245,
+    "open": 273,
+    "mouse_bite": 351,
+    "hole_breakout": 249,
+    "conductor_scratch": 271,
+    "conductor_foreign_object": 219,
+    "base_material_foreign_object": 281
+   },
+   "location": {
+    "mean_iou": 0.5935301361661971,
+    "hit_rate": 0.794543063773833,
+    "hit_rate_50": 0.7366863905325444,
+    "region_accuracy": 0.7728468113083498,
+    "off_center_defects": 2366,
+    "off_center_hit_rate": 0.7717666948436179
+   },
+   "defect_f1": 0.7754112554112554,
+   "fully_right": 0.6195711929631665,
+   "boxes": {
+    "center_share": 0.4383461397731431,
+    "label_center_share": 0.41124260355029585,
+    "common_box": [
+     48,
+     48,
+     53,
+     53
+    ],
+    "common_box_share": 0.0021953896816684962
+   },
+   "confusion": [
+    [
+     37,
+     5,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     2
+    ],
+    [
+     4,
+     312,
+     9,
+     1,
+     7,
+     2,
+     0,
+     1,
+     6,
+     7
+    ],
+    [
+     0,
+     6,
+     66,
+     0,
+     1,
+     0,
+     0,
+     0,
+     1,
+     2
+    ],
+    [
+     0,
+     1,
+     1,
+     77,
+     2,
+     0,
+     0,
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     4,
+     0,
+     3,
+     195,
+     0,
+     0,
+     3,
+     1,
+     2
+    ],
+    [
+     1,
+     0,
+     1,
+     0,
+     0,
+     177,
+     0,
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     176,
+     3,
+     0,
+     7
+    ],
+    [
+     0,
+     1,
+     2,
+     3,
+     4,
+     2,
+     0,
+     55,
+     3,
+     2
+    ],
+    [
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     1,
+     123,
+     1
+    ]
+   ],
+   "confusion_images": 1328,
+   "found_nothing": 0.019241341396371632
+  }
+ },
+ "map50": {
+  "images": 1846,
+  "map50": 0.6796553677535395,
+  "per_type": {
+   "short": 0.7756178967401565,
+   "spur": 0.6833511853391913,
+   "spurious_copper": 0.5255770486058439,
+   "open": 0.7027011016041891,
+   "mouse_bite": 0.6360038000983538,
+   "hole_breakout": 0.9641106789763707,
+   "conductor_scratch": 0.5732131186823889,
+   "conductor_foreign_object": 0.4794441437030533,
+   "base_material_foreign_object": 0.7768793360323075
+  }
+ },
+ "paper": {
+  "source": "Lv et al., Scientific Data 11 (2024), DOI 10.1038/s41597-024-03656-8, Tables 2 and 3",
+  "read_from": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11263390/fullTextXML",
+  "note": "Random 8:2 train/validation split of all 10,259 photos; inputs resized to 1333x800 (Co-DETR) and 1280x1280 (YOLOv6-L6). Not directly comparable with this project's split, which removes near-identical photos.",
+  "models": {
+   "Co-DETR": {
+    "map50": 0.848,
+    "per_type": {
+     "short": 0.885,
+     "spur": 0.842,
+     "spurious_copper": 0.825,
+     "open": 0.898,
+     "mouse_bite": 0.836,
+     "hole_breakout": 0.973,
+     "conductor_scratch": 0.727,
+     "conductor_foreign_object": 0.741,
+     "base_material_foreign_object": 0.9
+    }
+   },
+   "YOLOv6-L6": {
+    "map50": 0.851,
+    "per_type": {
+     "short": 0.898,
+     "spur": 0.826,
+     "spurious_copper": 0.83,
+     "open": 0.923,
+     "mouse_bite": 0.843,
+     "hole_breakout": 0.971,
+     "conductor_scratch": 0.746,
+     "conductor_foreign_object": 0.743,
+     "base_material_foreign_object": 0.881
+    }
+   }
+  }
+ }
+}
