@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#13160f" />
+    <title>Devre kartı kusur raporu</title>
+    <link rel="icon" href="/static/icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/static/fonts/report-sans-light.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/static/fonts/report-sans-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/static/style.css" />
+    <script type="module" src="/static/js/main.js"></script>
+  </head>
+  <body>
+    <header class="bar">
+      <p data-text="title"></p>
+      <div class="languages" role="group" data-label="language">
+        <button type="button" lang="tr" value="tr" aria-label="Türkçe">TR</button>
+        <button type="button" lang="en" value="en" aria-label="English">EN</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="scroller opening" id="opening">
+        <div class="pane" id="pane">
+          <div class="says">
+            <h1 class="one" data-text="intro"></h1>
+            <p class="two" id="compare-says" aria-live="polite"></p>
+          </div>
+
+          <div class="stage"><figure class="board" id="board"></figure></div>
+
+          <div class="facts">
+            <div class="one" id="named"></div>
+            <div class="two" id="rate"></div>
+          </div>
+
+          <div class="tools">
+            <button type="button" class="pill one" id="down">
+              <span data-text="down"></span>
+              <svg viewBox="0 0 12 16" aria-hidden="true"><path d="M6 1v13M1 9.5 6 14.5 11 9.5" /></svg>
+            </button>
+            <div class="kit two">
+              <div class="row">
+                <fieldset class="switch">
+                  <legend class="unseen" data-text="methodChoice"></legend>
+                  <label><input type="radio" name="method" value="old" /><span data-text="oldShort"></span></label>
+                  <label><input type="radio" name="method" value="new" checked /><span data-text="newShort"></span></label>
+                </fieldset>
+                <button type="button" class="quiet" id="truth" aria-pressed="false" data-text="showTruth"></button>
+              </div>
+              <div class="samples" id="samples" role="group" data-label="samples"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="block" id="types">
+        <h2 data-text="typesTitle"></h2>
+        <p class="lead" data-text="typesLead"></p>
+        <ul class="types" id="type-list"></ul>
+      </section>
+
+      <div class="scroller how" id="how">
+        <div class="pane">
+          <div class="says">
+            <ol class="steps" id="steps">
+              <li><h2 data-text="step1"></h2><p id="step1-note"></p></li>
+              <li><h2 data-text="step2"></h2><p id="step2-note"></p></li>
+              <li><h2 data-text="step3"></h2><p data-text="step3Note"></p></li>
+            </ol>
+          </div>
+          <div class="stage"><figure class="board" id="how-board"></figure></div>
+          <div class="facts" id="written"></div>
+        </div>
+      </div>
+
+      <section class="block" id="results">
+        <h2 data-text="resultsTitle"></h2>
+        <p class="lead" id="results-lead"></p>
+        <div id="numbers"></div>
+        <p class="note" id="results-note"></p>
+        <details class="more">
+          <summary class="pill" data-text="details"></summary>
+          <div id="detail"></div>
+        </details>
+      </section>
+
+      <section class="block" id="misses">
+        <h2 data-text="missesTitle"></h2>
+        <p class="lead" data-text="missesLead"></p>
+        <ul class="misses" id="miss-list"></ul>
+      </section>
+
+      <section class="block" id="try">
+        <h2 data-text="tryTitle"></h2>
+        <p class="lead" data-text="tryLead"></p>
+        <div class="drop" id="drop">
+          <figure class="board" id="own-board" hidden></figure>
+          <div class="answer" id="answer" aria-live="polite"></div>
+          <button type="button" class="pill" id="upload" data-text="choose"></button>
+          <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden />
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p><span data-text="source"></span> <a href="https://doi.org/10.1038/s41597-024-03656-8" rel="noreferrer">DsPCBSD+</a>, CC BY 4.0.</p>
+      <p data-text="limits"></p>
+    </footer>
+  </body>
+</html>

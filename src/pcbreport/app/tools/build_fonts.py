@@ -1,10 +1,10 @@
-"""Build static/fonts/*.woff2: only the letters this page needs, served by the page itself.
+"""Build web/fonts/*.woff2: only the letters this page needs, served by the page itself.
 
     uv run --with fonttools --with brotli python -m pcbreport.app.tools.build_fonts \
-        --source-sans DIR --jetbrains-mono DIR
+        --source-sans DIR
 
-Both families are under the SIL Open Font License. It asks that changed copies of Source Sans do
-not carry the reserved name "Source", so the shortened copy is called "Report Sans".
+Source Sans is under the SIL Open Font License. It asks that changed copies do not carry the
+reserved name "Source", so the shortened copy is called "Report Sans".
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-FONTS = Path(__file__).resolve().parents[1] / "static" / "fonts"
+FONTS = Path(__file__).resolve().parents[1] / "web" / "fonts"
 UNICODES = [
     *range(0x20, 0x7F),  # basic Latin
     *range(0xA0, 0x180),  # Latin-1 and Latin Extended-A: covers Turkish
@@ -43,13 +43,10 @@ def subset(source: Path, target: Path, family: str, style: str) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--source-sans", type=Path, required=True)
-    parser.add_argument("--jetbrains-mono", type=Path, required=True)
     args = parser.parse_args()
     for style in ("Light", "Regular", "Semibold"):
         source = args.source_sans / f"SourceSansPro-{style}.ttf"
         subset(source, FONTS / f"report-sans-{style.lower()}.woff2", "Report Sans", style)
-    mono = args.jetbrains_mono / "JetBrainsMono-Regular.ttf"
-    subset(mono, FONTS / "jetbrains-mono-regular.woff2", "JetBrains Mono", "Regular")
 
 
 if __name__ == "__main__":

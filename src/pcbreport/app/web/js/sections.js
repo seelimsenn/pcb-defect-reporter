@@ -1,0 +1,120 @@
+// The nine types, the measured results and the mistakes.
+
+import { Board } from "./board.js";
+import { TEXT, TYPES } from "./text.js";
+
+const $ = (id) => document.getElementById(id);
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+function picture(url, alt, marks) {
+  const figure = el("figure", { className: "board" });
+  const board = new Board(figure);
+  board.show(url, alt);
+  board.draw(marks, { animate: false });
+  return { figure, board };
+}
+
+export function renderTypes(list, gallery, lang) {
+  list.replaceChildren(
+    ...(gallery.types ?? []).map((example) => {
+      const [name, what, why] = TYPES[example.type][lang];
+      const { figure } = picture(`/examples/${example.image}`, name, [
+        { key: "label", box: example.box, kind: "new" },
+      ]);
+      return el("li", {}, figure, el("div", {}, el("h3", { textContent: name }), el("p", { textContent: what }), el("p", { textContent: why })));
+    }),
+  );
+}
+
+const out100 = (share) => String(Math.round(100 * share));
+
+export function renderResults(results, lang) {
+  const t = TEXT[lang];
+  $("results").hidden = !results;
+  if (!results) return;
+  const before = results.systems.old;
+  const after = results.systems[results.settings.method];
+  $("results-lead").textContent = t.resultsLead(results.test_images.toLocaleString(lang));
+  const rows = [
+    [t.rowPlace, (s) => s.location.hit_rate],
+    [t.rowType, (s) => s.macro_f1],
+    [t.rowFull, (s) => s.fully_right],
+  ];
+  $("numbers").replaceChildren(
+    el(
+      "table",
+      { className: "numbers" },
+      el("thead", {}, el("tr", {}, el("td"), el("th", { scope: "col", textContent: t.oldHead }), el("th", { scope: "col", textContent: t.newHead }))),
+      el(
+        "tbody",
+        {},
+        ...rows.map(([name, value]) =>
+          el(
+            "tr",
+            {},
+            el("th", { scope: "row", textContent: name }),
+            el("td", { className: "is-old", textContent: out100(value(before)) }),
+            el("td", { className: "is-new", textContent: out100(value(after)) }),
+          ),
+        ),
+      ),
+    ),
+  );
+  $("results-note").textContent = t.resultsNote(100 - Math.round(100 * after.location.hit_rate));
+
+  const paper = Object.entries(results.paper.models);
+  const number = (v) => v.toLocaleString(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const line = (name, values, head = false) =>
+    el(
+      "tr",
+      {},
+      el(head ? "th" : "td", { textContent: name }),
+      ...values.map((v, i) => el(head ? "th" : "td", { className: !head && i === 0 ? "is-new" : "", textContent: typeof v === "number" ? number(v) : v })),
+    );
+  $("detail").replaceChildren(
+    el("p", { textContent: t.detailMap }),
+    el(
+      "div",
+      { className: "scroll" },
+      el(
+        "table",
+        {},
+        el("thead", {}, line(t.typeHead, [t.oursHead, ...paper.map(([name]) => name)], true)),
+        el(
+          "tbody",
+          {},
+          ...Object.keys(TYPES).map((type) =>
+            line(TYPES[type][lang][0], [results.map50.per_type[type], ...paper.map(([, m]) => m.per_type[type])]),
+          ),
+          line(t.mean, [results.map50.map50, ...paper.map(([, m]) => m.map50)]),
+        ),
+      ),
+    ),
+    el("p", {
+      textContent: t.detailMore(
+        `${out100(before.location.off_center_hit_rate)}%`,
+        `${out100(after.location.off_center_hit_rate)}%`,
+        `${out100(results.systems.majority.location.hit_rate)}%`,
+      ),
+    }),
+  );
+}
+
+export function renderMisses(list, gallery, lang, marksFor) {
+  const t = TEXT[lang];
+  const misses = gallery.items.filter((item) => item.section === "miss");
+  $("misses").hidden = !misses.length;
+  const names = (items) => items.map((d) => TYPES[d.type][lang][0]).join(", ") || t.nothingShort;
+  list.replaceChildren(
+    ...misses.map((item) => {
+      const marks = marksFor(item, "new", { truth: true, labels: false });
+      const { figure } = picture(`/examples/${item.image}`, t.photo, marks);
+      return el("li", {}, figure, el("p", { textContent: t.said(names(item.new)) }), el("p", { textContent: t.label(names(item.truth)) }));
+    }),
+  );
+}
