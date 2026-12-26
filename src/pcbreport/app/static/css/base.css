@@ -267,6 +267,12 @@ input:focus-visible + .pill {
   outline: 3px solid var(--copper);
   outline-offset: 3px;
 }
+/* Room for "Eğitimden sonra" on one line on a phone. */
+@media (max-width: 40rem) {
+  .switch span {
+    padding-inline: 0.6rem;
+  }
+}
 .switch-small span {
   min-width: 2.9rem;
   padding-inline: 0.7rem;

@@ -346,8 +346,12 @@ th {
   .confusion {
     grid-column: 1 / -1;
   }
+  /* Narrow enough that the longest column code, BMFO, keeps clear of its neighbour. */
   .matrix th:first-child {
-    width: 15.5rem;
+    width: 13.5rem;
+  }
+  .matrix thead th {
+    font-size: 0.6875rem;
   }
   .matrix tbody th {
     display: flex;
