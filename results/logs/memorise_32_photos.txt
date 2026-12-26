@@ -1,0 +1,32 @@
+# Can the pipeline learn 32 fixed photos? 512 px, LoRA on the language layers, 250 steps, rate 5e-4.
+# 'right' and 'wrong' are the loss with the matching photo and with another one, per part of the report.
+step 50 loss 0.2188 (1.39s/step)
+  type         right 0.5672  wrong 0.5748  gap +0.0076
+  region       right 1.0606  wrong 1.0667  gap +0.0061
+  box          right 0.4791  wrong 0.4797  gap +0.0006
+  description  right 0.0505  wrong 0.0501  gap -0.0004
+  frame        right 0.0387  wrong 0.0386  gap -0.0001
+step 100 loss 0.0717 (1.51s/step)
+  type         right 0.3414  wrong 0.4511  gap +0.1097
+  region       right 0.4579  wrong 0.5207  gap +0.0628
+  box          right 0.1584  wrong 0.1594  gap +0.0010
+  description  right 0.0170  wrong 0.0180  gap +0.0010
+  frame        right 0.0102  wrong 0.0114  gap +0.0012
+step 150 loss 0.0183 (1.60s/step)
+  type         right 0.0527  wrong 0.7463  gap +0.6936
+  region       right 0.0962  wrong 0.5193  gap +0.4231
+  box          right 0.0556  wrong 0.0647  gap +0.0091
+  description  right 0.0026  wrong 0.0058  gap +0.0032
+  frame        right 0.0012  wrong 0.0019  gap +0.0007
+step 200 loss 0.0093 (1.66s/step)
+  type         right 0.0016  wrong 1.3216  gap +1.3201
+  region       right 0.0042  wrong 0.7792  gap +0.7750
+  box          right 0.0060  wrong 0.0356  gap +0.0295
+  description  right 0.0008  wrong 0.0019  gap +0.0011
+  frame        right 0.0002  wrong 0.0003  gap +0.0002
+step 250 loss 0.0003 (1.70s/step)
+  type         right 0.0007  wrong 1.4236  gap +1.4228
+  region       right 0.0013  wrong 0.8613  gap +0.8600
+  box          right 0.0002  wrong 0.0288  gap +0.0286
+  description  right 0.0003  wrong 0.0013  gap +0.0010
+  frame        right 0.0001  wrong 0.0001  gap +0.0000

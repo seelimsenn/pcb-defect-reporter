@@ -1,0 +1,7 @@
+# Short speed test, run before choosing the settings (M5 MacBook Air, 16 GB). A few steps each.
+# Columns: image size, parts given LoRA, batch size, seconds of the last steps, peak memory in GB.
+512 vision 4 all s/step [23.73, 5.39] loss 1.074 peak 2.67
+512 text 4 all s/step [2.94, 3.1, 2.72, 2.28, 2.63, 2.52, 3.83, 2.39] loss 0.542 peak 2.36
+512 vision 4 vision s/step [10.4, 8.23, 6.22] loss 1.052 peak 5.93
+1024 text 4 all s/step [8.55, 6.0, 5.94, 5.01] loss 0.9 peak 2.43
+1024 vision 2 all s/step [10.09, 7.7, 8.24] loss 0.901 peak 4.09
