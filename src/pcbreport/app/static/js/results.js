@@ -34,8 +34,10 @@ function keyGlyph(kind) {
   return svg("svg", { class: "key", viewBox: "0 0 16 16", "aria-hidden": "true" }, shape);
 }
 
-function measuresTable({ systems, types }, lang) {
+function measuresTable({ systems: saved, types }, lang) {
   const t = STRINGS[lang];
+  // Before training there are no reports; its type scores come from the names in its text.
+  const systems = { ...saved, base: { ...saved.base, ...saved.base.named } };
   const { tuned } = systems;
   const each = (read) => Object.fromEntries(["majority", "base", "tuned"].map((s) => [s, read(systems[s])]));
   const share = (value) => percent(value, lang);
