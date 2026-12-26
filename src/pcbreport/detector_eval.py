@@ -317,6 +317,54 @@ def table(systems: dict) -> str:
     return "\n".join(lines)
 
 
+NAMES = {
+    "majority": "Always the most common type, typical place",
+    "old": "First version (language model)",
+    "finder": "Object finder",
+    "with_model_70": "Finder's place, language model's type (cut 70% of the photo)",
+    "with_model_100": "Finder's place, language model's type (cut 100% of the photo)",
+}
+
+
+def _rows(systems: dict, order: tuple[str, ...]) -> list[str]:
+    lines = [
+        "| Method | Type, macro F1 (95% interval) | Place found | Place found, off-centre"
+        " defects | Type and place, F1 | Whole report right |",
+        "|---|---|---|---|---|---|",
+    ]
+    for name in order:
+        s = systems[name]
+        low, high = s["macro_f1_ci"]
+        place = s["location"]
+        lines.append(
+            f"| {NAMES[name]} | {s['macro_f1']:.3f} ({low:.3f} to {high:.3f})"
+            f" | {place['hit_rate']:.1%} | {place['off_center_hit_rate']:.1%}"
+            f" | {s['defect_f1']:.3f} | {s['fully_right']:.1%} |"
+        )
+    return lines
+
+
+def markdown_tables(summary: dict, val: dict) -> list[str]:
+    """The README's tables, built from the saved results: test, validation, per type."""
+    paper = summary["paper"]["models"]
+    detail = [
+        "| Defect type | This project | Co-DETR (paper) | YOLOv6-L6 (paper) |",
+        "|---|---|---|---|",
+    ]
+    for kind in TYPES:
+        values = [summary["map50"]["per_type"][kind]]
+        values += [paper[m]["per_type"][kind] for m in ("Co-DETR", "YOLOv6-L6")]
+        label = kind.replace("_", " ").capitalize()
+        detail.append(f"| {label} | " + " | ".join(f"{v:.3f}" for v in values) + " |")
+    means = [summary["map50"]["map50"], paper["Co-DETR"]["map50"], paper["YOLOv6-L6"]["map50"]]
+    detail.append("| **Mean (mAP50)** | " + " | ".join(f"**{v:.3f}**" for v in means) + " |")
+    return [
+        "\n".join(_rows(summary["systems"], ("majority", "old", "finder"))),
+        "\n".join(_rows(val["systems"], ("old", "finder", *SHARES))),
+        "\n".join(detail),
+    ]
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("split", choices=["val", "test"])

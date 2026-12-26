@@ -1,7 +1,7 @@
 [project]
 name = "pcb-defect-reporter"
 version = "0.1.0"
-description = "Teaching a small vision-language model to write structured defect reports for printed circuit board photos."
+description = "Finds and names defects on close-up photos of bare printed circuit boards, with a local web page."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12,<3.13"
@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Needed to run or train the model. Apple silicon only.
+# Only for the first version's language model (to measure on validation). Apple silicon only.
 model = [
     "mlx-vlm[train]==0.8.6; sys_platform == 'darwin' and platform_machine == 'arm64'",
 ]

@@ -3,15 +3,16 @@
 import json
 from pathlib import Path
 
-import pytest
-
-from pcbreport.evaluate import markdown_table
+from pcbreport.detector_eval import markdown_tables
 
 ROOT = Path(__file__).resolve().parents[1]
-SUMMARY = ROOT / "results" / "summary.json"
 
 
-@pytest.mark.skipif(not SUMMARY.exists(), reason="no saved test results yet")
-def test_results_table_matches_the_saved_results():
+def test_result_tables_match_the_saved_results():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert markdown_table(json.loads(SUMMARY.read_text())) in readme
+    summary, val = (
+        json.loads((ROOT / "results" / f"detector_{name}.json").read_text(encoding="utf-8"))
+        for name in ("summary", "val")
+    )
+    for table in markdown_tables(summary, val):
+        assert table in readme
