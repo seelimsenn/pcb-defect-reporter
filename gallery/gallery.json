@@ -1,0 +1,990 @@
+{
+ "model": "HuggingFaceTB/SmolVLM-500M-Instruct",
+ "created": "2026-12-26",
+ "items": [
+  {
+   "id": "E_012432",
+   "image": "images/E_012432.png",
+   "width": 158,
+   "height": 158,
+   "truth": {
+    "defects": [
+     {
+      "type": "short",
+      "region": "center",
+      "box": [
+       43,
+       42,
+       55,
+       55
+      ],
+      "description": "Medium copper bridge joining two conductors."
+     }
+    ]
+   },
+   "outputs": {
+    "base": {
+     "raw": " \"spurious_copper\", \"hole_breakout\", \"conductor_scratch\", \"mouse_bite\", \"open\", \"hole_breakout\", \"base_material_foreign_object\".",
+     "valid": false,
+     "error": "not JSON: Extra data at character 18",
+     "report": null,
+     "seconds": 0.66
+    },
+    "tuned": {
+     "raw": " {\"defects\": [{\"type\": \"short\", \"region\": \"center\", \"box\": [42, 42, 53, 53], \"description\": \"Medium copper bridge joining two conductors.\"}]}",
+     "valid": true,
+     "error": null,
+     "report": {
+      "defects": [
+       {
+        "type": "short",
+        "region": "center",
+        "box": [
+         42,
+         42,
+         53,
+         53
+        ],
+        "description": "Medium copper bridge joining two conductors."
+       }
+      ]
+     },
+     "seconds": 1.03
+    }
+   }
+  },
+  {
+   "id": "S_11833940",
+   "image": "images/S_11833940.png",
+   "width": 158,
+   "height": 158,
+   "truth": {
+    "defects": [
+     {
+      "type": "short",
+      "region": "top left",
+      "box": [
+       18,
+       18,
+       27,
+       35
+      ],
+      "description": "Medium copper bridge joining two conductors."
+     },
+     {
+      "type": "short",
+      "region": "center",
+      "box": [
+       33,
+       33,
+       46,
+       43
+      ],
+      "description": "Medium copper bridge joining two conductors."
+     },
+     {
+      "type": "short",
+      "region": "center",
+      "box": [
+       52,
+       31,
+       72,
+       65
+      ],
+      "description": "Large copper bridge joining two conductors."
+     }
+    ]
+   },
+   "outputs": {
+    "base": {
+     "raw": " \"spurious_copper\", \"hole_breakout\", \"conductor_scratch\", \"mouse_bite\", \"open\", \"base_material_foreign_object\".",
+     "valid": false,
+     "error": "not JSON: Extra data at character 18",
+     "report": null,
+     "seconds": 0.64
+    },
+    "tuned": {
+     "raw": " {\"defects\": [{\"type\": \"short\", \"region\": \"center\", \"box\": [46, 46, 54, 54], \"description\": \"Small copper bridge joining two conductors.\"}, {\"type\": \"short\", \"region\": \"center\", \"box\": [54, 46, 63, 54], \"description\": \"Small copper bridge joining two conductors.\"}]}",
+     "valid": true,
+     "error": null,
+     "report": {
+      "defects": [
+       {
+        "type": "short",
+        "region": "center",
+        "box": [
+         46,
+         46,
+         54,
+         54
+        ],
+        "description": "Small copper bridge joining two conductors."
+       },
+       {
+        "type": "short",
+        "region": "center",
+        "box": [
+         54,
+         46,
+         63,
+         54
+        ],
+        "description": "Small copper bridge joining two conductors."
+       }
+      ]
+     },
+     "seconds": 1.1
+    }
+   }
+  },
+  {
+   "id": "S_11023948",
+   "image": "images/S_11023948.png",
+   "width": 226,
+   "height": 226,
+   "truth": {
+    "defects": [
+     {
+      "type": "spur",
+      "region": "center",
+      "box": [
+       46,
+       48,
+       52,
+       52
+      ],
+      "description": "Small copper protrusion on the edge of a conductor."
+     }
+    ]
+   },
+   "outputs": {
+    "base": {
+     "raw": " \"spurious_copper\", \"hole_breakout\", \"conductor_scratch\", \"mouse_bite\", \"open\", \"base_material_foreign_object\".",
+     "valid": false,
+     "error": "not JSON: Extra data at character 18",
+     "report": null,
+     "seconds": 0.52
+    },
+    "tuned": {
+     "raw": " {\"defects\": [{\"type\": \"spur\", \"region\": \"center\", \"box\": [46, 46, 54, 54], \"description\": \"Small copper protrusion on the edge of a conductor.\"}]}",
+     "valid": true,
+     "error": null,
+     "report": {
+      "defects": [
+       {
+        "type": "spur",
+        "region": "center",
+        "box": [
+         46,
+         46,
+         54,
+         54
+        ],
+        "description": "Small copper protrusion on the edge of a conductor."
+       }
+      ]
+     },
+     "seconds": 0.79
+    }
+   }
+  },
+  {
+   "id": "S_11049790",
+   "image": "images/S_11049790.png",
+   "width": 158,
+   "height": 158,
+   "truth": {
+    "defects": [
+     {
+      "type": "spur",
+      "region": "center",
+      "box": [
+       61,
+       55,
+       71,
+       62
+      ],
+      "description": "Medium copper protrusion on the edge of a conductor."
+     }
+    ]
+   },
+   "outputs": {
+    "base": {
+     "raw": " \"open\".",
+     "valid": false,
+     "error": "not JSON: Extra data at character 7",
+     "report": null,
+     "seconds": 0.14
+    },
+    "tuned": {
+     "raw": " {\"defects\": [{\"type\": \"spur\", \"region\": \"center\", \"box\": [46, 46, 51, 51], \"description\": \"Small copper protrusion on the edge of a conductor.\"}]}",
+     "valid": true,
+     "error": null,
+     "report": {
+      "defects": [
+       {
+        "type": "spur",
+        "region": "center",
+        "box": [
+         46,
+         46,
+         51,
+         51
+        ],
+        "description": "Small copper protrusion on the edge of a conductor."
+       }
+      ]
+     },
+     "seconds": 0.89
+    }
+   }
+  },
+  {
+   "id": "S_12000337",
+   "image": "images/S_12000337.png",
+   "width": 226,
+   "height": 226,
+   "truth": {
+    "defects": [
+     {
+      "type": "spurious_copper",
+      "region": "center",
+      "box": [
+       45,
+       45,
+       51,
+       51
+      ],
+      "description": "Small stray patch of copper residue."
+     }
+    ]
+   },
+   "outputs": {
+    "base": {
+     "raw": " \"spur\", \"open\", \"hole_breakout\", \"conductor_scratch\", \"conductor_foreign_object\", \"base_material_foreign_object\".",
+     "valid": false,
+     "error": "not JSON: Extra data at character 7",
+     "report": null,
+     "seconds": 0.55
+    },
+    "tuned": {
+     "raw": " {\"defects\": [{\"type\": \"spurious_copper\", \"region\": \"center\", \"box\": [46, 46, 54, 54], \"description\": \"Small stray patch of copper residue.\"}]}",
+     "valid": true,
+     "error": null,
+     "report": {
+      "defects": [
+       {
+        "type": "spurious_copper",
+        "region": "center",
+        "box": [
+         46,
+         46,
+         54,
+         54
+        ],
+        "description": "Small stray patch of copper residue."
+       }
+      ]
+     },
+     "seconds": 0.79
+    }
+   }
+  },
+  {
+   "id": "S_12159946",
+   "image": "images/S_12159946.png",
+   "width": 158,
+   "height": 158,
+   "truth": {
+    "defects": [
+     {
+      "type": "spurious_copper",
+      "region": "center",
+      "box": [
+       28,
+       47,
+       44,
+       85
+      ],
+      "description": "Large stray patch of copper residue."
+     }
+    ]
+   },
+   "outputs": {
+    "base": {
+     "raw": " \"open\".",
+     "valid": false,
+     "error": "not JSON: Extra data at character 7",
+     "report": null,
+     "seconds": 0.13
+    },
+    "tuned": {
+     "raw": " {\"defects\": [{\"type\": \"spurious_copper\", \"region\": \"center\", \"box\": [46, 46, 58, 58], \"description\": \"Medium stray patch of copper residue.\"}]}",
+     "valid": true,
+     "error": null,
+     "report": {
+      "defects": [
+       {
+        "type": "spurious_copper",
+        "region": "center",
+        "box": [
+         46,
+         46,
+         58,
+         58
+        ],
+        "description": "Medium stray patch of copper residue."
+       }
+      ]
+     },
+     "seconds": 0.82
+    }
+   }
+  },
+  {
+   "id": "S_10370090",
+   "image": "images/S_10370090.png",
+   "width": 226,
+   "height": 226,
+   "truth": {
+    "defects": [
+     {
+      "type": "open",
+      "region": "center",
+      "box": [
+       44,
+       47,
+       50,
+       53
+      ],
+      "description": "Small break that interrupts a conductor."
+     }
+    ]
+   },
+   "outputs": {
+    "base": {
+     "raw": " \"spurious_copper\", \"hole_breakout\", \"conductor_scratch\", \"mouse_bite\", \"open\", \"base_material_foreign_object\".",
+     "valid": false,
+     "error": "not JSON: Extra data at character 18",
+     "report": null,
+     "seconds": 0.6
+    },
+    "tuned": {
+     "raw": " {\"defects\": [{\"type\": \"open\", \"region\": \"center\", \"box\": [46, 46, 54, 54], \"description\": \"Small break that interrupts a conductor.\"}]}",
+     "valid": true,
+     "error": null,
+     "report": {
+      "defects": [
+       {
+        "type": "open",
+        "region": "center",
+        "box": [
+         46,
+         46,
+         54,
+         54
+        ],
+        "description": "Small break that interrupts a conductor."
+       }
+      ]
+     },
+     "seconds": 0.75
+    }
+   }
+  },
+  {
+   "id": "S_12093888",
+   "image": "images/S_12093888.png",
+   "width": 158,
+   "height": 158,
+   "truth": {
+    "defects": [
+     {
+      "type": "open",
+      "region": "top center",
+      "box": [
+       42,
+       26,
+       50,
+       32
+      ],
+      "description": "Small break that interrupts a conductor."
+     }
+    ]
+   },
+   "outputs": {
+    "base": {
+     "raw": " \"open\".",
+     "valid": false,
+     "error": "not JSON: Extra data at character 7",
+     "report": null,
+     "seconds": 0.14
+    },
+    "tuned": {
+     "raw": " {\"defects\": [{\"type\": \"spur\", \"region\": \"center\", \"box\": [47, 47, 53, 53], \"description\": \"Small copper protrusion on the edge of a conductor.\"}]}",
+     "valid": true,
+     "error": null,
+     "report": {
+      "defects": [
+       {
+        "type": "spur",
+        "region": "center",
+        "box": [
+         47,
+         47,
+         53,
+         53
+        ],
+        "description": "Small copper protrusion on the edge of a conductor."
+       }
+      ]
+     },
+     "seconds": 0.87
+    }
+   }
+  },
+  {
+   "id": "S_11462895",
+   "image": "images/S_11462895.png",
+   "width": 226,
+   "height": 226,
+   "truth": {
+    "defects": [
+     {
+      "type": "mouse_bite",
+      "region": "center",
+      "box": [
+       47,
+       46,
+       53,
+       54
+      ],
+      "description": "Small notch in the edge of a conductor."
+     }
+    ]
+   },
+   "outputs": {
+    "base": {
+     "raw": " \"open\".",
+     "valid": false,
+     "error": "not JSON: Extra data at character 7",
+     "report": null,
+     "seconds": 0.14
+    },
+    "tuned": {
+     "raw": " {\"defects\": [{\"type\": \"mouse_bite\", \"region\": \"center\", \"box\": [46, 46, 54, 54], \"description\": \"Small notch in the edge of a conductor.\"}]}",
+     "valid": true,
+     "error": null,
+     "report": {
+      "defects": [
+       {
+        "type": "mouse_bite",
+        "region": "center",
+        "box": [
+         46,
+         46,
+         54,
+         54
+        ],
+        "description": "Small notch in the edge of a conductor."
+       }
+      ]
+     },
+     "seconds": 0.82
+    }
+   }
+  },
+  {
+   "id": "Y_001553",
+   "image": "images/Y_001553.png",
+   "width": 158,
+   "height": 158,
+   "truth": {
+    "defects": [
+     {
+      "type": "mouse_bite",
+      "region": "center",
+      "box": [
+       35,
+       44,
+       46,
+       48
+      ],
+      "description": "Medium notch in the edge of a conductor."
+     }
+    ]
+   },
+   "outputs": {
+    "base": {
+     "raw": " \"open\".",
+     "valid": false,
+     "error": "not JSON: Extra data at character 7",
+     "report": null,
+     "seconds": 0.13
+    },
+    "tuned": {
+     "raw": " {\"defects\": [{\"type\": \"mouse_bite\", \"region\": \"center\", \"box\": [46, 46, 54, 54], \"description\": \"Small notch in the edge of a conductor.\"}]}",
+     "valid": true,
+     "error": null,
+     "report": {
+      "defects": [
+       {
+        "type": "mouse_bite",
+        "region": "center",
+        "box": [
+         46,
+         46,
+         54,
+         54
+        ],
+        "description": "Small notch in the edge of a conductor."
+       }
+      ]
+     },
+     "seconds": 0.83
+    }
+   }
+  },
+  {
+   "id": "S_11504692",
+   "image": "images/S_11504692.png",
+   "width": 226,
+   "height": 226,
+   "truth": {
+    "defects": [
+     {
+      "type": "hole_breakout",
+      "region": "center",
+      "box": [
+       39,
+       41,
+       59,
+       61
+      ],
+      "description": "Medium hole shifted to the edge of its pad."
+     }
+    ]
+   },
+   "outputs": {
+    "base": {
+     "raw": " \"open\".",
+     "valid": false,
+     "error": "not JSON: Extra data at character 7",
+     "report": null,
+     "seconds": 0.13
+    },
+    "tuned": {
+     "raw": " {\"defects\": [{\"type\": \"hole_breakout\", \"region\": \"center\", \"box\": [41, 41, 60, 60], \"description\": \"Medium hole shifted to the edge of its pad.\"}]}",
+     "valid": true,
+     "error": null,
+     "report": {
+      "defects": [
+       {
+        "type": "hole_breakout",
+        "region": "center",
+        "box": [
+         41,
+         41,
+         60,
+         60
+        ],
+        "description": "Medium hole shifted to the edge of its pad."
+       }
+      ]
+     },
+     "seconds": 0.86
+    }
+   }
+  },
+  {
+   "id": "0392347",
+   "image": "images/0392347.png",
+   "width": 158,
+   "height": 158,
+   "truth": {
+    "defects": [
+     {
+      "type": "hole_breakout",
+      "region": "top center",
+      "box": [
+       53,
+       16,
+       78,
+       44
+      ],
+      "description": "Medium hole shifted to the edge of its pad."
+     },
+     {
+      "type": "hole_breakout",
+      "region": "bottom left",
+      "box": [
+       17,
+       61,
+       44,
+       87
+      ],
+      "description": "Medium hole shifted to the edge of its pad."
+     },
+     {
+      "type": "hole_breakout",
+      "region": "bottom right",
+      "box": [
+       53,
+       60,
+       82,
+       86
+      ],
+      "description": "Medium hole shifted to the edge of its pad."
+     }
+    ]
+   },
+   "outputs": {
+    "base": {
+     "raw": " \"open\".",
+     "valid": false,
+     "error": "not JSON: Extra data at character 7",
+     "report": null,
+     "seconds": 0.13
+    },
+    "tuned": {
+     "raw": " {\"defects\": [{\"type\": \"hole_breakout\", \"region\": \"top center\", \"box\": [41, 18, 66, 44], \"description\": \"Medium hole shifted to the edge of its pad.\"}, {\"type\": \"hole_breakout\", \"region\": \"bottom center\", \"box\": [41, 66, 66, 91], \"description\": \"Medium hole shifted to the edge of its pad.\"}]}",
+     "valid": true,
+     "error": null,
+     "report": {
+      "defects": [
+       {
+        "type": "hole_breakout",
+        "region": "top center",
+        "box": [
+         41,
+         18,
+         66,
+         44
+        ],
+        "description": "Medium hole shifted to the edge of its pad."
+       },
+       {
+        "type": "hole_breakout",
+        "region": "bottom center",
+        "box": [
+         41,
+         66,
+         66,
+         91
+        ],
+        "description": "Medium hole shifted to the edge of its pad."
+       }
+      ]
+     },
+     "seconds": 1.48
+    }
+   }
+  },
+  {
+   "id": "S_11068415",
+   "image": "images/S_11068415.png",
+   "width": 158,
+   "height": 158,
+   "truth": {
+    "defects": [
+     {
+      "type": "conductor_scratch",
+      "region": "center",
+      "box": [
+       0,
+       0,
+       100,
+       80
+      ],
+      "description": "Large scratch marks on a conductor."
+     }
+    ]
+   },
+   "outputs": {
+    "base": {
+     "raw": " \"spurious_copper\", \"hole_breakout\", \"conductor_scratch\", \"mouse_bite\", \"open\", \"base_material_foreign_object\".",
+     "valid": false,
+     "error": "not JSON: Extra data at character 18",
+     "report": null,
+     "seconds": 0.64
+    },
+    "tuned": {
+     "raw": " {\"defects\": [{\"type\": \"conductor_scratch\", \"region\": \"center\", \"box\": [0, 0, 100, 100], \"description\": \"Large scratch marks on a conductor.\"}]}",
+     "valid": true,
+     "error": null,
+     "report": {
+      "defects": [
+       {
+        "type": "conductor_scratch",
+        "region": "center",
+        "box": [
+         0,
+         0,
+         100,
+         100
+        ],
+        "description": "Large scratch marks on a conductor."
+       }
+      ]
+     },
+     "seconds": 0.8
+    }
+   }
+  },
+  {
+   "id": "S_10293728",
+   "image": "images/S_10293728.png",
+   "width": 158,
+   "height": 158,
+   "truth": {
+    "defects": [
+     {
+      "type": "conductor_scratch",
+      "region": "top center",
+      "box": [
+       43,
+       1,
+       86,
+       13
+      ],
+      "description": "Large scratch marks on a conductor."
+     }
+    ]
+   },
+   "outputs": {
+    "base": {
+     "raw": " \"spurious_copper\", \"hole_breakout\", \"conductor_scratch\", \"mouse_bite\", \"open\", \"base_material_foreign_object\".",
+     "valid": false,
+     "error": "not JSON: Extra data at character 18",
+     "report": null,
+     "seconds": 0.54
+    },
+    "tuned": {
+     "raw": " {\"defects\": [{\"type\": \"conductor_scratch\", \"region\": \"top center\", \"box\": [0, 0, 100, 51], \"description\": \"Large scratch marks on a conductor.\"}]}",
+     "valid": true,
+     "error": null,
+     "report": {
+      "defects": [
+       {
+        "type": "conductor_scratch",
+        "region": "top center",
+        "box": [
+         0,
+         0,
+         100,
+         51
+        ],
+        "description": "Large scratch marks on a conductor."
+       }
+      ]
+     },
+     "seconds": 0.79
+    }
+   }
+  },
+  {
+   "id": "S_10015216",
+   "image": "images/S_10015216.png",
+   "width": 226,
+   "height": 226,
+   "truth": {
+    "defects": [
+     {
+      "type": "conductor_foreign_object",
+      "region": "center",
+      "box": [
+       24,
+       0,
+       57,
+       100
+      ],
+      "description": "Large foreign material or stain on a conductor."
+     }
+    ]
+   },
+   "outputs": {
+    "base": {
+     "raw": " \"open\".",
+     "valid": false,
+     "error": "not JSON: Extra data at character 7",
+     "report": null,
+     "seconds": 0.13
+    },
+    "tuned": {
+     "raw": " {\"defects\": [{\"type\": \"conductor_foreign_object\", \"region\": \"center\", \"box\": [0, 0, 100, 100], \"description\": \"Large foreign material or stain on a conductor.\"}]}",
+     "valid": true,
+     "error": null,
+     "report": {
+      "defects": [
+       {
+        "type": "conductor_foreign_object",
+        "region": "center",
+        "box": [
+         0,
+         0,
+         100,
+         100
+        ],
+        "description": "Large foreign material or stain on a conductor."
+       }
+      ]
+     },
+     "seconds": 0.81
+    }
+   }
+  },
+  {
+   "id": "0374232",
+   "image": "images/0374232.png",
+   "width": 158,
+   "height": 158,
+   "truth": {
+    "defects": [
+     {
+      "type": "conductor_foreign_object",
+      "region": "middle right",
+      "box": [
+       56,
+       42,
+       100,
+       87
+      ],
+      "description": "Large foreign material or stain on a conductor."
+     }
+    ]
+   },
+   "outputs": {
+    "base": {
+     "raw": " \"open\".",
+     "valid": false,
+     "error": "not JSON: Extra data at character 7",
+     "report": null,
+     "seconds": 0.13
+    },
+    "tuned": {
+     "raw": " {\"defects\": [{\"type\": \"conductor_foreign_object\", \"region\": \"center\", \"box\": [28, 28, 59, 59], \"description\": \"Large foreign material or stain on a conductor.\"}]}",
+     "valid": true,
+     "error": null,
+     "report": {
+      "defects": [
+       {
+        "type": "conductor_foreign_object",
+        "region": "center",
+        "box": [
+         28,
+         28,
+         59,
+         59
+        ],
+        "description": "Large foreign material or stain on a conductor."
+       }
+      ]
+     },
+     "seconds": 0.84
+    }
+   }
+  },
+  {
+   "id": "Y_002408",
+   "image": "images/Y_002408.png",
+   "width": 226,
+   "height": 226,
+   "truth": {
+    "defects": [
+     {
+      "type": "base_material_foreign_object",
+      "region": "center",
+      "box": [
+       45,
+       46,
+       54,
+       53
+      ],
+      "description": "Small foreign material or stain on the base material."
+     }
+    ]
+   },
+   "outputs": {
+    "base": {
+     "raw": " \"open\".",
+     "valid": false,
+     "error": "not JSON: Extra data at character 7",
+     "report": null,
+     "seconds": 0.13
+    },
+    "tuned": {
+     "raw": " {\"defects\": [{\"type\": \"base_material_foreign_object\", \"region\": \"center\", \"box\": [46, 46, 54, 54], \"description\": \"Small foreign material or stain on the base material.\"}]}",
+     "valid": true,
+     "error": null,
+     "report": {
+      "defects": [
+       {
+        "type": "base_material_foreign_object",
+        "region": "center",
+        "box": [
+         46,
+         46,
+         54,
+         54
+        ],
+        "description": "Small foreign material or stain on the base material."
+       }
+      ]
+     },
+     "seconds": 0.83
+    }
+   }
+  },
+  {
+   "id": "S_11858901",
+   "image": "images/S_11858901.png",
+   "width": 158,
+   "height": 158,
+   "truth": {
+    "defects": [
+     {
+      "type": "base_material_foreign_object",
+      "region": "center",
+      "box": [
+       52,
+       61,
+       65,
+       68
+      ],
+      "description": "Medium foreign material or stain on the base material."
+     }
+    ]
+   },
+   "outputs": {
+    "base": {
+     "raw": " \"open\".",
+     "valid": false,
+     "error": "not JSON: Extra data at character 7",
+     "report": null,
+     "seconds": 0.13
+    },
+    "tuned": {
+     "raw": " {\"defects\": [{\"type\": \"base_material_foreign_object\", \"region\": \"center\", \"box\": [46, 46, 54, 54], \"description\": \"Small foreign material or stain on the base material.\"}]}",
+     "valid": true,
+     "error": null,
+     "report": {
+      "defects": [
+       {
+        "type": "base_material_foreign_object",
+        "region": "center",
+        "box": [
+         46,
+         46,
+         54,
+         54
+        ],
+        "description": "Small foreign material or stain on the base material."
+       }
+      ]
+     },
+     "seconds": 0.83
+    }
+   }
+  }
+ ]
+}

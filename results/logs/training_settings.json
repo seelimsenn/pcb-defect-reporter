@@ -1,0 +1,12 @@
+{
+  "steps": 4000,
+  "batch_size": 4,
+  "learning_rate": 0.0005,
+  "warmup": 100,
+  "rank": 16,
+  "alpha": 32.0,
+  "vision": false,
+  "image_side": 512,
+  "images": 0,
+  "seed": 7
+}

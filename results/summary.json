@@ -1,0 +1,689 @@
+{
+ "split": "test",
+ "test_images": 1819,
+ "constant_answer": {
+  "type": "spur",
+  "region": "center",
+  "box": [
+   42,
+   42,
+   57,
+   57
+  ],
+  "description": "Copper protrusion on the edge of a conductor."
+ },
+ "types": [
+  "short",
+  "spur",
+  "spurious_copper",
+  "open",
+  "mouse_bite",
+  "hole_breakout",
+  "conductor_scratch",
+  "conductor_foreign_object",
+  "base_material_foreign_object"
+ ],
+ "systems": {
+  "majority": {
+   "images": 1819,
+   "defects": 3042,
+   "valid_json": 1.0,
+   "macro_f1": 0.04071246819338423,
+   "macro_f1_ci": [
+    0.03798237617745366,
+    0.04344391408819721
+   ],
+   "per_type_f1": {
+    "short": 0.0,
+    "spur": 0.366412213740458,
+    "spurious_copper": 0.0,
+    "open": 0.0,
+    "mouse_bite": 0.0,
+    "hole_breakout": 0.0,
+    "conductor_scratch": 0.0,
+    "conductor_foreign_object": 0.0,
+    "base_material_foreign_object": 0.0
+   },
+   "images_per_type": {
+    "short": 101,
+    "spur": 408,
+    "spurious_copper": 245,
+    "open": 273,
+    "mouse_bite": 351,
+    "hole_breakout": 249,
+    "conductor_scratch": 271,
+    "conductor_foreign_object": 219,
+    "base_material_foreign_object": 281
+   },
+   "location": {
+    "mean_iou": 0.056142104481203346,
+    "hit_rate": 0.05818540433925049,
+    "hit_rate_50": 0.01413543721236029,
+    "region_accuracy": 0.35733070348454965,
+    "off_center_defects": 2366,
+    "off_center_hit_rate": 0.0008453085376162299
+   },
+   "defect_f1": 0.00781732153877803,
+   "fully_right": 0.007146783947223749,
+   "confusion_images": 1328
+  },
+  "base": {
+   "images": 1819,
+   "defects": 3042,
+   "valid_json": 0.0,
+   "macro_f1": 0.0,
+   "macro_f1_ci": [
+    0.0,
+    0.0
+   ],
+   "per_type_f1": {
+    "short": 0.0,
+    "spur": 0.0,
+    "spurious_copper": 0.0,
+    "open": 0.0,
+    "mouse_bite": 0.0,
+    "hole_breakout": 0.0,
+    "conductor_scratch": 0.0,
+    "conductor_foreign_object": 0.0,
+    "base_material_foreign_object": 0.0
+   },
+   "images_per_type": {
+    "short": 101,
+    "spur": 408,
+    "spurious_copper": 245,
+    "open": 273,
+    "mouse_bite": 351,
+    "hole_breakout": 249,
+    "conductor_scratch": 271,
+    "conductor_foreign_object": 219,
+    "base_material_foreign_object": 281
+   },
+   "location": {
+    "mean_iou": 0.0,
+    "hit_rate": 0.0,
+    "hit_rate_50": 0.0,
+    "region_accuracy": 0.0,
+    "off_center_defects": 2366,
+    "off_center_hit_rate": 0.0
+   },
+   "defect_f1": 0.0,
+   "fully_right": 0.0,
+   "confusion_images": 1328,
+   "forgiving": {
+    "valid_json": 0.0,
+    "macro_f1": 0.0
+   }
+  },
+  "base_json": {
+   "images": 1819,
+   "defects": 3042,
+   "valid_json": 0.0,
+   "macro_f1": 0.0,
+   "macro_f1_ci": [
+    0.0,
+    0.0
+   ],
+   "per_type_f1": {
+    "short": 0.0,
+    "spur": 0.0,
+    "spurious_copper": 0.0,
+    "open": 0.0,
+    "mouse_bite": 0.0,
+    "hole_breakout": 0.0,
+    "conductor_scratch": 0.0,
+    "conductor_foreign_object": 0.0,
+    "base_material_foreign_object": 0.0
+   },
+   "images_per_type": {
+    "short": 101,
+    "spur": 408,
+    "spurious_copper": 245,
+    "open": 273,
+    "mouse_bite": 351,
+    "hole_breakout": 249,
+    "conductor_scratch": 271,
+    "conductor_foreign_object": 219,
+    "base_material_foreign_object": 281
+   },
+   "location": {
+    "mean_iou": 0.0,
+    "hit_rate": 0.0,
+    "hit_rate_50": 0.0,
+    "region_accuracy": 0.0,
+    "off_center_defects": 2366,
+    "off_center_hit_rate": 0.0
+   },
+   "defect_f1": 0.0,
+   "fully_right": 0.0,
+   "confusion_images": 1328,
+   "forgiving": {
+    "images": 1819,
+    "defects": 3042,
+    "valid_json": 0.999450247388675,
+    "macro_f1": 0.14876068043218932,
+    "macro_f1_ci": [
+     0.13903361469331443,
+     0.15768794836701738
+    ],
+    "per_type_f1": {
+     "short": 0.0,
+     "spur": 0.35324675324675325,
+     "spurious_copper": 0.17216117216117216,
+     "open": 0.24507042253521127,
+     "mouse_bite": 0.030848329048843187,
+     "hole_breakout": 0.2826300294406281,
+     "conductor_scratch": 0.14209115281501342,
+     "conductor_foreign_object": 0.11279826464208242,
+     "base_material_foreign_object": 0.0
+    },
+    "images_per_type": {
+     "short": 101,
+     "spur": 408,
+     "spurious_copper": 245,
+     "open": 273,
+     "mouse_bite": 351,
+     "hole_breakout": 249,
+     "conductor_scratch": 271,
+     "conductor_foreign_object": 219,
+     "base_material_foreign_object": 281
+    },
+    "location": {
+     "mean_iou": 0.04440927021696253,
+     "hit_rate": 0.0430637738330046,
+     "hit_rate_50": 0.024326101249178174,
+     "region_accuracy": 0.21926364234056542,
+     "off_center_defects": 2366,
+     "off_center_hit_rate": 0.038461538461538464
+    },
+    "defect_f1": 0.0001985900109224506,
+    "fully_right": 0.0,
+    "confusion_images": 1328
+   }
+  },
+  "tuned": {
+   "images": 1819,
+   "defects": 3042,
+   "valid_json": 1.0,
+   "macro_f1": 0.5826361788555982,
+   "macro_f1_ci": [
+    0.5612348108272013,
+    0.6014402985316613
+   ],
+   "per_type_f1": {
+    "short": 0.2923076923076923,
+    "spur": 0.5443645083932853,
+    "spurious_copper": 0.6177215189873417,
+    "open": 0.4668094218415418,
+    "mouse_bite": 0.500823723228995,
+    "hole_breakout": 0.8930041152263375,
+    "conductor_scratch": 0.8527724665391969,
+    "conductor_foreign_object": 0.4107142857142857,
+    "base_material_foreign_object": 0.6652078774617067
+   },
+   "images_per_type": {
+    "short": 101,
+    "spur": 408,
+    "spurious_copper": 245,
+    "open": 273,
+    "mouse_bite": 351,
+    "hole_breakout": 249,
+    "conductor_scratch": 271,
+    "conductor_foreign_object": 219,
+    "base_material_foreign_object": 281
+   },
+   "location": {
+    "mean_iou": 0.09537972105284424,
+    "hit_rate": 0.13280736357659434,
+    "hit_rate_50": 0.055884286653517426,
+    "region_accuracy": 0.3819855358316897,
+    "off_center_defects": 2366,
+    "off_center_hit_rate": 0.06551141166525781
+   },
+   "defect_f1": 0.1149090909090909,
+   "fully_right": 0.1011544804837823,
+   "confusion_images": 1328
+  }
+ },
+ "confusion": {
+  "majority": [
+   [
+    0,
+    46,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    349,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    76,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    82,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    208,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    180,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    187,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    72,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    128,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  ],
+  "base": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    46
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    349
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    76
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    82
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    208
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    180
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    187
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    72
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    128
+   ]
+  ],
+  "base_json": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    46
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    349
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    76
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    82
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    208
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    180
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    187
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    72
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    128
+   ]
+  ],
+  "tuned": [
+   [
+    9,
+    17,
+    0,
+    9,
+    6,
+    1,
+    1,
+    1,
+    2,
+    0
+   ],
+   [
+    4,
+    199,
+    11,
+    31,
+    52,
+    13,
+    11,
+    11,
+    17,
+    0
+   ],
+   [
+    0,
+    15,
+    58,
+    3,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    14,
+    0,
+    40,
+    21,
+    1,
+    1,
+    4,
+    1,
+    0
+   ],
+   [
+    0,
+    44,
+    4,
+    22,
+    125,
+    1,
+    4,
+    6,
+    2,
+    0
+   ],
+   [
+    0,
+    8,
+    0,
+    0,
+    0,
+    171,
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    8,
+    0,
+    1,
+    1,
+    0,
+    174,
+    3,
+    0,
+    0
+   ],
+   [
+    1,
+    7,
+    2,
+    5,
+    7,
+    0,
+    3,
+    46,
+    1,
+    0
+   ],
+   [
+    1,
+    6,
+    2,
+    1,
+    1,
+    1,
+    0,
+    9,
+    107,
+    0
+   ]
+  ]
+ }
+}
