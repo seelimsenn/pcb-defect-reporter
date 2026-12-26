@@ -1,0 +1,1402 @@
+{
+ "seed": 2026,
+ "hero": "S_11047478",
+ "items": [
+  {
+   "id": "S_11047478",
+   "section": "sample",
+   "image": "images/S_11047478.webp",
+   "truth": [
+    {
+     "type": "base_material_foreign_object",
+     "box": [
+      30,
+      30,
+      41,
+      38
+     ]
+    }
+   ],
+   "old": [
+    {
+     "type": "base_material_foreign_object",
+     "box": [
+      46,
+      46,
+      54,
+      54
+     ]
+    }
+   ],
+   "new": [
+    {
+     "type": "base_material_foreign_object",
+     "box": [
+      32,
+      31,
+      40,
+      38
+     ]
+    }
+   ],
+   "pixels": "images/S_11047478_pixels.png",
+   "candidates": [
+    {
+     "box": [
+      32.1,
+      30.8,
+      40.1,
+      37.7
+     ],
+     "score": 0.648
+    },
+    {
+     "box": [
+      32.1,
+      30.8,
+      40.1,
+      37.7
+     ],
+     "score": 0.29
+    },
+    {
+     "box": [
+      25.4,
+      67.7,
+      31.2,
+      73.1
+     ],
+     "score": 0.252
+    },
+    {
+     "box": [
+      32.1,
+      30.8,
+      40.1,
+      37.7
+     ],
+     "score": 0.232
+    },
+    {
+     "box": [
+      65.4,
+      0.0,
+      74.0,
+      4.8
+     ],
+     "score": 0.21
+    },
+    {
+     "box": [
+      0.4,
+      82.9,
+      20.6,
+      99.7
+     ],
+     "score": 0.203
+    },
+    {
+     "box": [
+      65.5,
+      8.3,
+      72.0,
+      18.3
+     ],
+     "score": 0.201
+    },
+    {
+     "box": [
+      56.4,
+      7.2,
+      72.3,
+      31.8
+     ],
+     "score": 0.201
+    },
+    {
+     "box": [
+      32.2,
+      30.8,
+      40.1,
+      37.6
+     ],
+     "score": 0.194
+    },
+    {
+     "box": [
+      55.5,
+      6.7,
+      71.0,
+      32.0
+     ],
+     "score": 0.181
+    },
+    {
+     "box": [
+      59.7,
+      6.6,
+      71.9,
+      22.3
+     ],
+     "score": 0.179
+    },
+    {
+     "box": [
+      77.6,
+      43.3,
+      98.9,
+      54.5
+     ],
+     "score": 0.172
+    },
+    {
+     "box": [
+      56.4,
+      7.2,
+      72.3,
+      31.8
+     ],
+     "score": 0.165
+    },
+    {
+     "box": [
+      25.3,
+      65.4,
+      41.6,
+      73.7
+     ],
+     "score": 0.165
+    },
+    {
+     "box": [
+      94.2,
+      47.4,
+      99.8,
+      52.3
+     ],
+     "score": 0.16
+    },
+    {
+     "box": [
+      45.8,
+      0.5,
+      73.2,
+      34.1
+     ],
+     "score": 0.16
+    },
+    {
+     "box": [
+      56.4,
+      7.2,
+      72.3,
+      31.8
+     ],
+     "score": 0.157
+    },
+    {
+     "box": [
+      57.0,
+      0.0,
+      100.0,
+      53.7
+     ],
+     "score": 0.157
+    },
+    {
+     "box": [
+      91.4,
+      36.7,
+      99.7,
+      49.3
+     ],
+     "score": 0.147
+    },
+    {
+     "box": [
+      0.0,
+      0.2,
+      3.4,
+      4.5
+     ],
+     "score": 0.146
+    },
+    {
+     "box": [
+      91.4,
+      36.7,
+      99.7,
+      49.3
+     ],
+     "score": 0.144
+    },
+    {
+     "box": [
+      64.1,
+      9.6,
+      72.3,
+      25.5
+     ],
+     "score": 0.143
+    },
+    {
+     "box": [
+      79.2,
+      37.7,
+      100.0,
+      52.8
+     ],
+     "score": 0.139
+    },
+    {
+     "box": [
+      64.0,
+      1.5,
+      73.7,
+      18.5
+     ],
+     "score": 0.139
+    },
+    {
+     "box": [
+      32.1,
+      30.9,
+      40.1,
+      37.7
+     ],
+     "score": 0.138
+    },
+    {
+     "box": [
+      95.2,
+      47.6,
+      100.0,
+      52.3
+     ],
+     "score": 0.138
+    },
+    {
+     "box": [
+      92.4,
+      39.9,
+      99.9,
+      50.9
+     ],
+     "score": 0.137
+    },
+    {
+     "box": [
+      31.5,
+      32.6,
+      40.3,
+      41.0
+     ],
+     "score": 0.137
+    },
+    {
+     "box": [
+      64.1,
+      9.6,
+      72.3,
+      25.5
+     ],
+     "score": 0.135
+    },
+    {
+     "box": [
+      0.1,
+      82.6,
+      20.9,
+      99.8
+     ],
+     "score": 0.135
+    },
+    {
+     "box": [
+      0.0,
+      80.5,
+      21.5,
+      99.2
+     ],
+     "score": 0.13
+    },
+    {
+     "box": [
+      93.7,
+      40.8,
+      100.0,
+      50.5
+     ],
+     "score": 0.129
+    },
+    {
+     "box": [
+      52.1,
+      3.3,
+      79.7,
+      41.5
+     ],
+     "score": 0.129
+    },
+    {
+     "box": [
+      83.4,
+      44.8,
+      100.0,
+      53.6
+     ],
+     "score": 0.128
+    },
+    {
+     "box": [
+      65.7,
+      9.4,
+      71.9,
+      19.3
+     ],
+     "score": 0.127
+    },
+    {
+     "box": [
+      79.2,
+      37.7,
+      100.0,
+      52.8
+     ],
+     "score": 0.127
+    },
+    {
+     "box": [
+      37.0,
+      0.0,
+      73.3,
+      33.8
+     ],
+     "score": 0.127
+    },
+    {
+     "box": [
+      87.3,
+      35.9,
+      99.6,
+      50.1
+     ],
+     "score": 0.126
+    },
+    {
+     "box": [
+      91.1,
+      8.9,
+      100.0,
+      50.9
+     ],
+     "score": 0.125
+    },
+    {
+     "box": [
+      86.3,
+      38.0,
+      99.5,
+      51.4
+     ],
+     "score": 0.125
+    }
+   ]
+  },
+  {
+   "id": "Y_011621",
+   "section": "sample",
+   "image": "images/Y_011621.webp",
+   "truth": [
+    {
+     "type": "conductor_scratch",
+     "box": [
+      18,
+      8,
+      45,
+      23
+     ]
+    }
+   ],
+   "old": [
+    {
+     "type": "conductor_foreign_object",
+     "box": [
+      41,
+      41,
+      58,
+      59
+     ]
+    }
+   ],
+   "new": [
+    {
+     "type": "conductor_scratch",
+     "box": [
+      18,
+      10,
+      42,
+      24
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S_10339317",
+   "section": "sample",
+   "image": "images/S_10339317.webp",
+   "truth": [
+    {
+     "type": "short",
+     "box": [
+      64,
+      35,
+      77,
+      51
+     ]
+    }
+   ],
+   "old": [
+    {
+     "type": "base_material_foreign_object",
+     "box": [
+      46,
+      46,
+      54,
+      54
+     ]
+    }
+   ],
+   "new": [
+    {
+     "type": "base_material_foreign_object",
+     "box": [
+      58,
+      29,
+      66,
+      38
+     ]
+    },
+    {
+     "type": "short",
+     "box": [
+      64,
+      37,
+      77,
+      51
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S_10310253",
+   "section": "sample",
+   "image": "images/S_10310253.webp",
+   "truth": [
+    {
+     "type": "open",
+     "box": [
+      47,
+      47,
+      63,
+      66
+     ]
+    },
+    {
+     "type": "base_material_foreign_object",
+     "box": [
+      47,
+      33,
+      66,
+      84
+     ]
+    },
+    {
+     "type": "mouse_bite",
+     "box": [
+      50,
+      80,
+      65,
+      92
+     ]
+    }
+   ],
+   "old": [
+    {
+     "type": "open",
+     "box": [
+      41,
+      41,
+      54,
+      54
+     ]
+    }
+   ],
+   "new": [
+    {
+     "type": "base_material_foreign_object",
+     "box": [
+      48,
+      33,
+      61,
+      52
+     ]
+    },
+    {
+     "type": "base_material_foreign_object",
+     "box": [
+      47,
+      28,
+      65,
+      96
+     ]
+    },
+    {
+     "type": "base_material_foreign_object",
+     "box": [
+      47,
+      65,
+      67,
+      93
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Y_010108",
+   "section": "sample",
+   "image": "images/Y_010108.webp",
+   "truth": [
+    {
+     "type": "conductor_foreign_object",
+     "box": [
+      56,
+      11,
+      86,
+      40
+     ]
+    },
+    {
+     "type": "conductor_foreign_object",
+     "box": [
+      18,
+      47,
+      66,
+      81
+     ]
+    },
+    {
+     "type": "conductor_foreign_object",
+     "box": [
+      54,
+      91,
+      65,
+      100
+     ]
+    }
+   ],
+   "old": [
+    {
+     "type": "conductor_foreign_object",
+     "box": [
+      30,
+      30,
+      56,
+      54
+     ]
+    }
+   ],
+   "new": [
+    {
+     "type": "conductor_foreign_object",
+     "box": [
+      58,
+      12,
+      87,
+      39
+     ]
+    },
+    {
+     "type": "conductor_foreign_object",
+     "box": [
+      30,
+      50,
+      42,
+      59
+     ]
+    },
+    {
+     "type": "conductor_foreign_object",
+     "box": [
+      55,
+      93,
+      65,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "0106203",
+   "section": "sample",
+   "image": "images/0106203.webp",
+   "truth": [
+    {
+     "type": "spur",
+     "box": [
+      35,
+      48,
+      41,
+      57
+     ]
+    },
+    {
+     "type": "spur",
+     "box": [
+      53,
+      67,
+      61,
+      75
+     ]
+    }
+   ],
+   "old": [
+    {
+     "type": "hole_breakout",
+     "box": [
+      41,
+      41,
+      60,
+      60
+     ]
+    }
+   ],
+   "new": [
+    {
+     "type": "hole_breakout",
+     "box": [
+      29,
+      43,
+      53,
+      66
+     ]
+    },
+    {
+     "type": "hole_breakout",
+     "box": [
+      47,
+      60,
+      71,
+      84
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S_11232393",
+   "section": "sample",
+   "image": "images/S_11232393.webp",
+   "truth": [
+    {
+     "type": "spur",
+     "box": [
+      51,
+      62,
+      61,
+      77
+     ]
+    }
+   ],
+   "old": [
+    {
+     "type": "open",
+     "box": [
+      46,
+      46,
+      54,
+      54
+     ]
+    }
+   ],
+   "new": [
+    {
+     "type": "spur",
+     "box": [
+      50,
+      61,
+      61,
+      78
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S_11462355",
+   "section": "sample",
+   "image": "images/S_11462355.webp",
+   "truth": [
+    {
+     "type": "open",
+     "box": [
+      27,
+      36,
+      37,
+      49
+     ]
+    }
+   ],
+   "old": [
+    {
+     "type": "mouse_bite",
+     "box": [
+      47,
+      47,
+      53,
+      53
+     ]
+    }
+   ],
+   "new": [
+    {
+     "type": "open",
+     "box": [
+      27,
+      36,
+      38,
+      49
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S_11105488",
+   "section": "sample",
+   "image": "images/S_11105488.webp",
+   "truth": [
+    {
+     "type": "conductor_scratch",
+     "box": [
+      0,
+      16,
+      100,
+      62
+     ]
+    }
+   ],
+   "old": [
+    {
+     "type": "conductor_scratch",
+     "box": [
+      0,
+      0,
+      100,
+      100
+     ]
+    }
+   ],
+   "new": [
+    {
+     "type": "conductor_scratch",
+     "box": [
+      0,
+      7,
+      100,
+      57
+     ]
+    },
+    {
+     "type": "conductor_scratch",
+     "box": [
+      0,
+      12,
+      100,
+      98
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S_11137759",
+   "section": "sample",
+   "image": "images/S_11137759.webp",
+   "truth": [
+    {
+     "type": "spur",
+     "box": [
+      91,
+      46,
+      100,
+      59
+     ]
+    }
+   ],
+   "old": [
+    {
+     "type": "spur",
+     "box": [
+      46,
+      46,
+      54,
+      54
+     ]
+    }
+   ],
+   "new": [
+    {
+     "type": "spur",
+     "box": [
+      91,
+      46,
+      100,
+      62
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S_11924930",
+   "section": "sample",
+   "image": "images/S_11924930.webp",
+   "truth": [
+    {
+     "type": "conductor_scratch",
+     "box": [
+      42,
+      6,
+      100,
+      92
+     ]
+    },
+    {
+     "type": "mouse_bite",
+     "box": [
+      17,
+      68,
+      29,
+      81
+     ]
+    }
+   ],
+   "old": [
+    {
+     "type": "conductor_scratch",
+     "box": [
+      0,
+      0,
+      100,
+      51
+     ]
+    }
+   ],
+   "new": [
+    {
+     "type": "conductor_scratch",
+     "box": [
+      32,
+      1,
+      98,
+      62
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Y_011441",
+   "section": "sample",
+   "image": "images/Y_011441.webp",
+   "truth": [
+    {
+     "type": "base_material_foreign_object",
+     "box": [
+      47,
+      48,
+      53,
+      52
+     ]
+    },
+    {
+     "type": "base_material_foreign_object",
+     "box": [
+      69,
+      42,
+      73,
+      46
+     ]
+    },
+    {
+     "type": "conductor_scratch",
+     "box": [
+      28,
+      52,
+      68,
+      93
+     ]
+    }
+   ],
+   "old": [
+    {
+     "type": "conductor_scratch",
+     "box": [
+      0,
+      0,
+      100,
+      56
+     ]
+    },
+    {
+     "type": "conductor_scratch",
+     "box": [
+      0,
+      56,
+      100,
+      100
+     ]
+    }
+   ],
+   "new": [
+    {
+     "type": "base_material_foreign_object",
+     "box": [
+      47,
+      48,
+      53,
+      53
+     ]
+    },
+    {
+     "type": "base_material_foreign_object",
+     "box": [
+      68,
+      41,
+      74,
+      47
+     ]
+    },
+    {
+     "type": "conductor_scratch",
+     "box": [
+      29,
+      54,
+      71,
+      94
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Y_000795",
+   "section": "miss",
+   "image": "images/Y_000795.webp",
+   "truth": [
+    {
+     "type": "hole_breakout",
+     "box": [
+      18,
+      23,
+      42,
+      46
+     ]
+    },
+    {
+     "type": "hole_breakout",
+     "box": [
+      64,
+      22,
+      86,
+      48
+     ]
+    }
+   ],
+   "old": [
+    {
+     "type": "hole_breakout",
+     "box": [
+      39,
+      18,
+      61,
+      41
+     ]
+    },
+    {
+     "type": "hole_breakout",
+     "box": [
+      39,
+      61,
+      61,
+      84
+     ]
+    }
+   ],
+   "new": [
+    {
+     "type": "hole_breakout",
+     "box": [
+      18,
+      23,
+      43,
+      47
+     ]
+    },
+    {
+     "type": "hole_breakout",
+     "box": [
+      65,
+      23,
+      89,
+      47
+     ]
+    },
+    {
+     "type": "hole_breakout",
+     "box": [
+      18,
+      69,
+      43,
+      93
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S_11082982",
+   "section": "miss",
+   "image": "images/S_11082982.webp",
+   "truth": [
+    {
+     "type": "conductor_scratch",
+     "box": [
+      0,
+      0,
+      35,
+      60
+     ]
+    },
+    {
+     "type": "spur",
+     "box": [
+      46,
+      28,
+      51,
+      36
+     ]
+    },
+    {
+     "type": "conductor_scratch",
+     "box": [
+      81,
+      49,
+      96,
+      57
+     ]
+    },
+    {
+     "type": "conductor_scratch",
+     "box": [
+      0,
+      85,
+      69,
+      100
+     ]
+    }
+   ],
+   "old": [
+    {
+     "type": "conductor_scratch",
+     "box": [
+      0,
+      0,
+      100,
+      56
+     ]
+    }
+   ],
+   "new": [
+    {
+     "type": "conductor_scratch",
+     "box": [
+      13,
+      0,
+      37,
+      16
+     ]
+    },
+    {
+     "type": "spur",
+     "box": [
+      46,
+      29,
+      51,
+      37
+     ]
+    },
+    {
+     "type": "conductor_scratch",
+     "box": [
+      0,
+      29,
+      34,
+      64
+     ]
+    },
+    {
+     "type": "conductor_scratch",
+     "box": [
+      81,
+      49,
+      99,
+      59
+     ]
+    }
+   ]
+  },
+  {
+   "id": "956_data",
+   "section": "miss",
+   "image": "images/956_data.webp",
+   "truth": [
+    {
+     "type": "short",
+     "box": [
+      32,
+      20,
+      58,
+      45
+     ]
+    }
+   ],
+   "old": [
+    {
+     "type": "short",
+     "box": [
+      30,
+      15,
+      56,
+      41
+     ]
+    },
+    {
+     "type": "short",
+     "box": [
+      30,
+      41,
+      56,
+      61
+     ]
+    },
+    {
+     "type": "short",
+     "box": [
+      30,
+      75,
+      56,
+      100
+     ]
+    }
+   ],
+   "new": [
+    {
+     "type": "short",
+     "box": [
+      33,
+      23,
+      51,
+      43
+     ]
+    },
+    {
+     "type": "short",
+     "box": [
+      10,
+      14,
+      100,
+      99
+     ]
+    }
+   ]
+  },
+  {
+   "id": "S_11922892",
+   "section": "miss",
+   "image": "images/S_11922892.webp",
+   "truth": [
+    {
+     "type": "mouse_bite",
+     "box": [
+      70,
+      12,
+      75,
+      20
+     ]
+    },
+    {
+     "type": "mouse_bite",
+     "box": [
+      54,
+      39,
+      63,
+      65
+     ]
+    }
+   ],
+   "old": [
+    {
+     "type": "spur",
+     "box": [
+      30,
+      27,
+      39,
+      35
+     ]
+    },
+    {
+     "type": "spur",
+     "box": [
+      30,
+      27,
+      39,
+      35
+     ]
+    },
+    {
+     "type": "spur",
+     "box": [
+      30,
+      34,
+      39,
+      42
+     ]
+    },
+    {
+     "type": "spur",
+     "box": [
+      30,
+      65,
+      39,
+      73
+     ]
+    }
+   ],
+   "new": [
+    {
+     "type": "mouse_bite",
+     "box": [
+      71,
+      12,
+      77,
+      20
+     ]
+    },
+    {
+     "type": "mouse_bite",
+     "box": [
+      54,
+      40,
+      62,
+      64
+     ]
+    },
+    {
+     "type": "mouse_bite",
+     "box": [
+      56,
+      40,
+      62,
+      48
+     ]
+    }
+   ]
+  }
+ ],
+ "types": [
+  {
+   "type": "short",
+   "image": "images/type_short.webp",
+   "box": [
+    35,
+    57,
+    48,
+    66
+   ]
+  },
+  {
+   "type": "spur",
+   "image": "images/type_spur.webp",
+   "box": [
+    0,
+    11,
+    15,
+    25
+   ]
+  },
+  {
+   "type": "spurious_copper",
+   "image": "images/type_spurious_copper.webp",
+   "box": [
+    38,
+    28,
+    87,
+    82
+   ]
+  },
+  {
+   "type": "open",
+   "image": "images/type_open.webp",
+   "box": [
+    58,
+    63,
+    69,
+    100
+   ]
+  },
+  {
+   "type": "mouse_bite",
+   "image": "images/type_mouse_bite.webp",
+   "box": [
+    41,
+    47,
+    54,
+    53
+   ]
+  },
+  {
+   "type": "hole_breakout",
+   "image": "images/type_hole_breakout.webp",
+   "box": [
+    39,
+    40,
+    69,
+    70
+   ]
+  },
+  {
+   "type": "conductor_scratch",
+   "image": "images/type_conductor_scratch.webp",
+   "box": [
+    0,
+    0,
+    100,
+    54
+   ]
+  },
+  {
+   "type": "conductor_foreign_object",
+   "image": "images/type_conductor_foreign_object.webp",
+   "box": [
+    51,
+    42,
+    70,
+    66
+   ]
+  },
+  {
+   "type": "base_material_foreign_object",
+   "image": "images/type_base_material_foreign_object.webp",
+   "box": [
+    37,
+    35,
+    58,
+    49
+   ]
+  }
+ ]
+}
