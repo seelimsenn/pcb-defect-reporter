@@ -83,7 +83,7 @@ export const TEXT = {
     rowPlaceHow: "The box counts when the area it shares with the labelled box is at least 30 % of the area the two cover together.",
     rowTypeHow: "Which types are on the photo, wherever they are. Rare types weigh as much as common ones.",
     rowFullHow: "Every flaw with its type and place, and nothing extra.",
-    resultsNote: (f) => `The new method still misses: ${f} of every 100 labelled flaws are not placed. The old test set was looked at once before, when the old method was measured.`,
+    resultsNote: (f) => `The new method still misses: ${f} of every 100 labelled flaws are not placed. The test set had been looked at once before, when the old method was measured.`,
     details: "Details",
     detailMap: "Object detection score (mAP50) on whole test photos, next to the two models in the dataset's paper. The paper used far larger models and larger inputs, and split the photos at random, so this is a yardstick, not a ranking.",
     typeHead: "Type",
@@ -92,6 +92,8 @@ export const TEXT = {
     detailMore: (offOld, offNew, majority) => `For flaws away from the middle of the photo: old ${offOld}, new ${offNew}. Always giving the same answer places ${majority} of flaws.`,
     missesTitle: "Where it goes wrong",
     missesLead: "Real test photos it did not get right. Dashed: the dataset's label. Copper: what the finder said.",
+    wrong: ({ missed, extra, wrongType }) =>
+      [missed && `Missed ${missed}`, extra && `${extra} extra ${extra === 1 ? "box" : "boxes"}`, wrongType && `${wrongType} wrong ${wrongType === 1 ? "type" : "types"}`].filter(Boolean).join(" · "),
     said: (x) => `Finder: ${x}`,
     label: (x) => `Label: ${x}`,
     nothingShort: "nothing",
@@ -162,6 +164,8 @@ export const TEXT = {
     detailMore: (offOld, offNew, majority) => `Fotoğrafın ortasından uzaktaki kusurlarda: eski ${offOld}, yeni ${offNew}. Hep aynı cevabı vermek kusurların ${majority} kadarının yerini tutturuyor.`,
     missesTitle: "Yanıldığı yerler",
     missesLead: "Doğru bilemediği gerçek test fotoğrafları. Kesik çizgi: veri setinin etiketi. Bakır rengi: bulucunun söylediği.",
+    wrong: ({ missed, extra, wrongType }) =>
+      [missed && `${missed} kusuru kaçırdı`, extra && `${extra} fazla kutu çizdi`, wrongType && `${wrongType} türü yanlış söyledi`].filter(Boolean).join(" · "),
     said: (x) => `Bulucu: ${x}`,
     label: (x) => `Etiket: ${x}`,
     nothingShort: "hiçbir şey",

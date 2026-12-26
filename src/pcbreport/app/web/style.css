@@ -148,7 +148,7 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 .switch input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 .samples { display: flex; flex-wrap: wrap; justify-content: center; }
-.samples button { width: min(2.75rem, 11.5vw); aspect-ratio: 1; padding: 3px; }
+.samples button { width: min(2.75rem, 10.6vw); aspect-ratio: 1; padding: 3px; }
 .samples img { display: block; width: 100%; height: 100%; border-radius: 50%; opacity: 0.55; transition: opacity 200ms, box-shadow 200ms; }
 .samples button:hover img { opacity: 1; }
 .samples [aria-pressed="true"] img { opacity: 1; box-shadow: 0 0 0 1px var(--ground), 0 0 0 2px var(--ink); }
@@ -236,7 +236,8 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 .misses { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 2.5rem 2rem; width: min(100%, 62rem); margin-top: 3rem; }
 .misses .board { width: 100%; max-width: 20rem; margin: 0 auto; }
 .misses p { margin-top: 0.75rem; font-size: 0.875rem; line-height: 1.45; }
-.misses p + p { margin-top: 0.15rem; color: var(--ink-soft); }
+.misses .wrong ~ p { margin-top: 0.15rem; color: var(--ink-soft); }
+.misses .wrong { color: var(--ink); font-weight: 600; }
 
 .drop { display: grid; justify-items: center; gap: 1.5rem; width: min(100%, 40rem); margin-top: 2.5rem; padding: 1rem 0; border-radius: 8px; outline: 1px dashed transparent; transition: outline-color 200ms; }
 .drop.dropping { outline-color: var(--ink); }

@@ -1,6 +1,6 @@
 // The nine types, the measured results and the mistakes.
 
-import { Board } from "./board.js";
+import { Board, tally } from "./board.js";
 import { TEXT, TYPES } from "./text.js";
 
 const $ = (id) => document.getElementById(id);
@@ -114,7 +114,8 @@ export function renderMisses(list, gallery, lang, marksFor) {
     ...misses.map((item) => {
       const marks = marksFor(item, "new", { truth: true, labels: false });
       const { figure } = picture(`/examples/${item.image}`, t.photo, marks);
-      return el("li", {}, figure, el("p", { textContent: t.said(names(item.new)) }), el("p", { textContent: t.label(names(item.truth)) }));
+      const wrong = el("p", { className: "wrong", textContent: t.wrong(tally(item.truth, item.new)) });
+      return el("li", {}, figure, wrong, el("p", { textContent: t.said(names(item.new)) }), el("p", { textContent: t.label(names(item.truth)) }));
     }),
   );
 }

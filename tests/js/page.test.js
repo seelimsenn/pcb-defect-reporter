@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ease, pairKeys } from "../../src/pcbreport/app/web/js/board.js";
+import { ease, pairKeys, tally } from "../../src/pcbreport/app/web/js/board.js";
 import { regionOf } from "../../src/pcbreport/app/web/js/how.js";
 import { TEXT, TYPES } from "../../src/pcbreport/app/web/js/text.js";
 
@@ -49,4 +49,12 @@ test("every word the page asks for exists", async () => {
   for (const [, key] of page.matchAll(/data-(?:text|label)="(\w+)"/g)) {
     assert.ok(TEXT.en[key] !== undefined, key);
   }
+});
+
+test("a mistake is counted as missed, extra or wrongly named", () => {
+  const at = (type, x) => ({ type, box: [x, 10, x + 20, 30] });
+  assert.deepEqual(tally([at("open", 10)], [at("open", 12)]), { missed: 0, extra: 0, wrongType: 0 });
+  assert.deepEqual(tally([at("open", 10)], [at("short", 12)]), { missed: 0, extra: 0, wrongType: 1 });
+  assert.deepEqual(tally([at("open", 10), at("spur", 60)], [at("open", 10)]), { missed: 1, extra: 0, wrongType: 0 });
+  assert.deepEqual(tally([at("open", 10)], [at("open", 70)]), { missed: 1, extra: 1, wrongType: 0 });
 });

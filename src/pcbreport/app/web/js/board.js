@@ -151,3 +151,28 @@ export function pairKeys(olds, news) {
   }
   return { olds: olds.map((_, i) => `old-${i}`), news: keys };
 }
+
+const overlap = (a, b) => {
+  const side = (i) => Math.max(0, Math.min(a[i + 2], b[i + 2]) - Math.max(a[i], b[i]));
+  const shared = side(0) * side(1);
+  const area = ([x1, y1, x2, y2]) => (x2 - x1) * (y2 - y1);
+  return shared ? shared / (area(a) + area(b) - shared) : 0;
+};
+
+/** What went wrong on one photo, by the rule the results use: best overlaps pair first. */
+export function tally(truth, found) {
+  const pairs = truth.flatMap((t, i) => found.map((f, j) => [overlap(t.box, f.box), i, j]));
+  pairs.sort((a, b) => b[0] - a[0] || a[1] - b[1] || a[2] - b[2]);
+  const seen = new Set();
+  const used = new Set();
+  let placed = 0;
+  let wrongType = 0;
+  for (const [share, i, j] of pairs) {
+    if (share < 0.3 || seen.has(i) || used.has(j)) continue;
+    seen.add(i);
+    used.add(j);
+    placed += 1;
+    if (truth[i].type !== found[j].type) wrongType += 1;
+  }
+  return { missed: truth.length - placed, extra: found.length - placed, wrongType };
+}

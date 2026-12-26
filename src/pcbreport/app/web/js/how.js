@@ -86,7 +86,7 @@ export function setupHow(state, marksFor) {
     board.show(`/examples/${item.image}`, t.photo);
     $("step1-note").textContent = t.step1Note(item.candidates.length);
     const threshold = state.results?.settings.threshold;
-    $("step2-note").textContent = threshold ? t.step2Note(Math.round(threshold * 100) / 100) : "";
+    $("step2-note").textContent = threshold ? t.step2Note(threshold.toLocaleString(state.lang, { maximumFractionDigits: 2 })) : "";
     written();
     show(Math.max(0, step), false);
   };
