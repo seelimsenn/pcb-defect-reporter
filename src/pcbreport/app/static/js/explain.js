@@ -34,6 +34,9 @@ const WORDS = {
     level: (f) => `That is not clearly above the fixed answer, which scores ${f}.`,
     below: (f) => `That does not beat the fixed answer, which scores ${f}.`,
     forced: (f) => `The untrained model, forced to follow the report format, scores ${f}; that is the fairer "before".`,
+    flat: (f) => `The untrained model, forced to follow the report format, draws boxes with no area; judged on types alone it scores ${f}. That is the fairer "before".`,
+    placeWeak: (n, fixed) => `Placing is weak: the box landed on the labelled spot for ${n} of defects (fixed answer: ${fixed}).`,
+    place: (n, fixed) => `The box landed on the labelled spot for ${n} of defects (fixed answer: ${fixed}).`,
     weakest: (type, f) => `The model is weakest on ${type} (F1 ${f}).`,
     mistaken: (said, n, all) => `Where that is the only defect, it wrote ${said} first in ${n} of ${all} photos.`,
     silent: (n, all) => `Where that is the only defect, it gave no valid report in ${n} of ${all} photos.`,
@@ -47,11 +50,19 @@ const WORDS = {
     level: (f) => `Bu, ${f} alan sabit cevabın belirgin biçimde üstünde değil.`,
     below: (f) => `Bu, ${f} alan sabit cevabı geçemiyor.`,
     forced: (f) => `Eğitimsiz model rapor biçimine zorlanınca ${f} alıyor; daha adil "önce" budur.`,
+    flat: (f) => `Eğitimsiz model rapor biçimine zorlanınca alanı olmayan kutular çiziyor; yalnız türlere bakılınca ${f} alıyor. Daha adil "önce" budur.`,
+    placeWeak: (n, fixed) => `Yer bulma zayıf: kutu etiketli yere ${n} oranında oturuyor (sabit cevap: ${fixed}).`,
+    place: (n, fixed) => `Kutu etiketli yere ${n} oranında oturuyor (sabit cevap: ${fixed}).`,
     weakest: (type, f) => `Modelin en zayıf olduğu tür: ${type} (F1 ${f}).`,
     mistaken: (said, n, all) => `Yalnız bu hatanın bulunduğu ${all} fotoğrafın ${n} tanesinde ilk sıraya ${said} yazdı.`,
     silent: (n, all) => `Yalnız bu hatanın bulunduğu ${all} fotoğrafın ${n} tanesinde geçerli rapor veremedi.`,
   },
 };
+
+function forcedSentence(words, forced, lang) {
+  const loose = forced.forgiving;
+  return loose ? words.flat(decimal(loose.macro_f1, lang)) : words.forced(decimal(forced.macro_f1, lang));
+}
 
 /** @returns {string[]} sentences, most important first */
 export function explainResults(summary, lang) {
@@ -64,8 +75,12 @@ export function explainResults(summary, lang) {
   const sentences = [
     words.valid(percent(base.valid_json, lang), percent(tuned.valid_json, lang)),
     from === to ? words.same(to) : words.f1(verb, from, to),
-    ...(forced ? [words.forced(decimal(forced.macro_f1, lang))] : []),
+    ...(forced ? [forcedSentence(words, forced, lang)] : []),
     words[against(summary.systems)](decimal(majority.macro_f1, lang)),
+    words[tuned.location.hit_rate < 0.5 ? "placeWeak" : "place"](
+      percent(tuned.location.hit_rate, lang),
+      percent(majority.location.hit_rate, lang),
+    ),
     words.weakest(name(weak.type), decimal(weak.score, lang)),
   ];
   if (weak.count > 0) {

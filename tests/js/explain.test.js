@@ -29,3 +29,20 @@ test("when saved, the format-forced untrained score is told too", () => {
   assert.ok(told.some((s) => s.includes("forced to follow the report format") && s.includes("0.12")));
   assert.ok(!explainResults(summary, "en").some((s) => s.includes("forced")));
 });
+
+test("the forced score ignores the box rule when that reading is saved", () => {
+  const forced = { ...summary.systems.base, macro_f1: 0, forgiving: { macro_f1: 0.12 } };
+  const told = explainResults({ ...summary, systems: { ...summary.systems, base_json: forced } }, "en");
+  assert.ok(told.some((s) => s.includes("forced to follow the report format") && s.includes("0.12")));
+});
+
+test("how often the box lands on the labelled spot is told", () => {
+  const found = (hit_rate) => ({ ...summary.systems.tuned.location, hit_rate });
+  const systems = {
+    ...summary.systems,
+    tuned: { ...summary.systems.tuned, location: found(0.132) },
+    majority: { ...summary.systems.majority, location: found(0.058) },
+  };
+  const told = explainResults({ ...summary, systems }, "en").find((s) => s.startsWith("Placing is weak"));
+  assert.ok(told?.includes("13%") && told.includes("6%"), told);
+});
