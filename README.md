@@ -154,6 +154,10 @@ The page's photos, boxes and numbers are rebuilt with `uv run python -m pcbrepor
 - Photos of the same board that do not overlap cannot be detected from the published files, so some leakage between splits may remain.
 - At most four defects are reported per photo.
 
+## How I made it
+
+I chose the subject and decided how the page should work: the model inspects, says what it found and shows it, and the person looking never has to choose or approve anything. I tried the versions myself, turned down the ones that did not fit that idea and asked for the screen that inspects all photos at once. I worked with an AI coding assistant (Claude) on the code, the training runs, the tests and the texts.
+
 ## Licences and credits
 
 - Code: MIT, see `LICENSE`.
@@ -169,3 +173,5 @@ The page's photos, boxes and numbers are rebuilt with `uv run python -m pcbrepor
 Test fotoğraflarında (1.819) kusurun yeri ilk sürümde %13,3 oranında doğruyken şimdi %79,5; tür puanı (makro F1) 0,583'ten 0,842'ye, baştan sona doğru rapor %10,1'den %62,0'ye çıktı. İlk sürümdeki dil modeli türü bulucudan daha kötü söylediği için artık kullanılmıyor. Her beş kusurdan yaklaşık biri hâlâ bulunamıyor.
 
 Açmak için: `uv sync`, sonra `uv run pcb-report`, ardından <http://127.0.0.1:8573>.
+
+Konuyu ben seçtim, sayfanın nasıl çalışacağına ben karar verdim: model inceler, söyler ve gösterir; bakan kişi hiçbir şeyi onaylamak zorunda kalmaz. Sürümleri kendim denedim, bu fikre uymayanları geri çevirdim. Kod, eğitim, testler ve metinlerde yapay zekâ asistanıyla (Claude) çalıştım.
