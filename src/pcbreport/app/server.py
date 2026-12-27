@@ -1,4 +1,4 @@
-"""The page's server: saved examples, measured results, and the defect finder on your own photo.
+"""The page's server: saved examples, measured results, and the defect finder on your own photos.
 
     uv run pcb-report            then open http://127.0.0.1:8573
 
@@ -32,6 +32,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 ROOT = Path(__file__).resolve().parents[3]
 STATIC = Path(__file__).resolve().parent / "web"
 PORT = 8573
+THREADS = 4  # of the processor, as in the measured time per photo (results/speed.json)
+CANDIDATES = 40  # boxes sent along for the page to draw before the finder's choice
 MAX_BYTES = 10 * 1024 * 1024
 MAX_SIDE = 6000
 FORMATS = ("JPEG", "PNG", "WEBP")
@@ -43,7 +45,8 @@ CONTENT_POLICY = (
 
 
 class Inspector(Protocol):
-    def inspect(self, image: Image.Image) -> list[dict]: ...
+    def inspect(self, image: Image.Image) -> tuple[list[dict], list[dict]]:
+        """The boxes worth reporting, and every candidate they were chosen from."""
 
 
 class Refused(Exception):
@@ -67,15 +70,19 @@ class LoadedFinder:
     """The trained finder with the report threshold that was chosen on the validation split."""
 
     def __init__(self, root: Path) -> None:
+        import torch
+
         from pcbreport.detector import Finder, keep
 
+        torch.set_num_threads(THREADS)
         settings = json.loads((root / "results" / "detector_settings.json").read_text("utf-8"))
         self.threshold = settings["threshold"]
         self.finder = Finder.load(root / "models" / "detector" / "detector.pt", where="cpu")
         self._keep = keep
 
-    def inspect(self, image: Image.Image) -> list[dict]:
-        return self._keep(self.finder.find([image])[0], self.threshold)
+    def inspect(self, image: Image.Image) -> tuple[list[dict], list[dict]]:
+        candidates = self.finder.find([image])[0]
+        return self._keep(candidates, self.threshold), candidates
 
 
 def as_percent(found: list[dict], width: int, height: int) -> list[dict]:
@@ -189,6 +196,17 @@ def create_app(
             return JSONResponse({"code": "not_found"}, 404)
         return FileResponse(path)
 
+    @app.get("/api/measured")
+    def measured() -> dict[str, Any]:
+        """How often the finder was right at each level of its score, and its time per photo."""
+        sure = read_json(root / "results" / "confidence.json", {})
+        timing = read_json(root / "results" / "speed.json", {})
+        return {
+            "bands": sure.get("bands", []),
+            "checked": sure.get("photos", 0),
+            "seconds": timing.get("median_seconds", 0),
+        }
+
     @app.get("/api/results")
     def results() -> dict[str, Any]:
         return read_json(root / "results" / "detector_summary.json", {"available": False})
@@ -199,13 +217,16 @@ def create_app(
             if not loaded:
                 loaded.append(finder_factory(root))
             started = time.perf_counter()
-            found = loaded[0].inspect(image)
+            found, candidates = loaded[0].inspect(image)
             seconds = round(time.perf_counter() - started, 2)
+        shown = as_percent(candidates[:CANDIDATES], image.width, image.height)
         return {
             "width": image.width,
             "height": image.height,
             "seconds": seconds,
             "found": as_percent(found, image.width, image.height),
+            "proposed": len(candidates),
+            "candidates": [c["box"] for c in shown],
         }
 
     @app.post("/api/inspect")

@@ -1,173 +1,137 @@
-// Puts the saved examples, the measured results and your own photo on the page.
+// Puts the four screens together: which one is shown, which photos are on it, language and theme.
 
-import { Board, ease, pairKeys } from "./board.js";
-import { setupHow } from "./how.js";
-import { renderMisses, renderTypes, renderResults } from "./sections.js";
-import { setupTry } from "./try.js";
-import { TEXT, TYPES } from "./text.js";
+import * as about from "./about.js";
+import * as belt from "./belt.js";
+import * as own from "./own.js";
+import * as panel from "./panel.js";
+import { $, next, percent, state, station, still, t } from "./shared.js";
+import { TEXT } from "./text.js";
 
-const $ = (id) => document.getElementById(id);
-const stored = () => {
+const VIEWS = { tek: ".one", toplu: ".panel", kendi: ".own", nasil: ".about" };
+const root = document.documentElement;
+let shown = null, target = null;
+let examples = null, current = null, loaded = false, found = null; // found: the finder's share of flaws placed on the test
+
+const store = (key, value) => {
   try {
-    return localStorage.getItem("language");
+    if (value === undefined) return localStorage.getItem(key);
+    localStorage.setItem(key, value);
   } catch {
-    return null;
+    /* private windows may refuse; the page still works */
   }
-};
-const asked = new URLSearchParams(location.search).get("lang");
-const state = {
-  lang: [asked, stored(), navigator.language.slice(0, 2)].find((l) => l === "tr" || l === "en") ?? "en",
-  gallery: { items: [], types: [] },
-  results: null,
-  current: null,
-  compare: false,
-  method: "new",
-  truth: false,
+  return null;
 };
 
-export const words = () => TEXT[state.lang];
-export const typeName = (type) => TYPES[type][state.lang][0];
-
-const board = new Board($("board"));
-let timer = 0;
-
-/** The boxes to draw for one example, keyed so that old boxes slide into new ones. */
-export function marksFor(item, method, { truth = false, labels = true } = {}) {
-  const keys = pairKeys(item.old ?? [], item.new);
-  const list =
-    method === "old"
-      ? (item.old ?? []).map((d, i) => ({ key: keys.olds[i], box: d.box, kind: "old", label: labels ? typeName(d.type) : null }))
-      : item.new.map((d, i) => ({ key: keys.news[i], box: d.box, kind: "new", label: labels ? typeName(d.type) : null }));
-  if (truth) item.truth.forEach((d, i) => list.push({ key: `truth-${i}`, box: d.box, kind: "truth" }));
-  return list;
+/** Change the page inside a view transition; the photo that is in both views travels between them. */
+async function morph(before, change) {
+  if (still || !document.startViewTransition) return change();
+  if (before) before.style.viewTransitionName = "card";
+  let after;
+  const v = document.startViewTransition(() => {
+    if (before) before.style.viewTransitionName = "";
+    after = change();
+    if (after) after.style.viewTransitionName = "card";
+  });
+  await v.finished;
+  if (after) after.style.viewTransitionName = "";
 }
 
-const el = (tag, className, text) => {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-};
-
-function describeNamed(item) {
-  const t = words();
-  const named = $("named");
-  if (!item.new.length) {
-    named.replaceChildren(el("p", "kind", t.nothing), el("p", "plain", t.nothingPlain));
-  } else if (item.new.length === 1) {
-    const [name, what] = TYPES[item.new[0].type][state.lang];
-    named.replaceChildren(el("p", "kind", name), el("p", "plain", what));
-  } else {
-    const names = [...new Set(item.new.map((d) => typeName(d.type)))].join(", ");
-    named.replaceChildren(el("p", "kind", t.found(item.new.length)), el("p", "plain", names));
-  }
+function mark(name) {
+  shown = name;
+  station.dataset.view = name;
+  for (const [view, selector] of Object.entries(VIEWS)) $(selector).hidden = view !== name;
+  document.querySelectorAll(".views a").forEach((a) => (a.hash === `#${name}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  note();
+  scrollTo(0, 0);
 }
 
-let shownRate = null;
-function showRate() {
-  const results = state.results;
-  const box = $("rate");
-  if (!results) return box.replaceChildren();
-  const system = state.method === "old" ? results.systems.old : results.systems[results.settings.method];
-  const target = Math.round(100 * system.location.hit_rate);
-  let big = box.querySelector(".big");
-  if (!big) {
-    big = el("span", "big");
-    box.replaceChildren(big, el("span", "small"));
-  }
-  box.querySelector(".small").textContent = words().rateSmall;
-  big.classList.toggle("is-new", state.method === "new");
-  const from = shownRate ?? target;
-  shownRate = target;
-  const started = performance.now();
-  const count = (now) => {
-    const k = ease(Math.min(1, (now - started) / 850));
-    big.textContent = Math.round(from + (target - from) * k);
-    if (k < 1 && shownRate === target) requestAnimationFrame(count);
-  };
-  count(started);
+const wanted = () => (location.hash.slice(1) in VIEWS ? location.hash.slice(1) : "tek");
+
+async function show(name, fresh = false) {
+  if (name === shown && !fresh && !target) return;
+  next();
+  const from = shown;
+  if (!current && (name === "tek" || name === "toplu")) return mark(name);
+  if (name === "toplu") {
+    const photo = from === "tek" && !fresh ? belt.slot() : null;
+    await morph(photo, () => { mark(name); panel.prepare(); return photo && panel.tileOf(belt.current()); });
+    if (shown === name) panel.begin();
+  } else if (name === "tek") {
+    const to = target;
+    target = null;
+    const i = to ? to.i : belt.current();
+    if (to) {
+      await morph(to.el ?? null, () => { mark(name); belt.rest(i); return to.el ? belt.slot() : null; });
+      if (shown === name) belt.explain(to.j, to.missed);
+    } else if (from === "toplu" && !fresh) {
+      await morph(panel.tileOf(i), () => { mark(name); belt.rest(i); return belt.slot(); });
+      if (shown === name) belt.explain(belt.first(i));
+    } else {
+      mark(name);
+      belt.start(fresh ? 0 : i);
+    }
+  } else await morph(null, () => mark(name));
 }
 
-function paint(options) {
-  const item = state.current;
-  if (!item) return;
-  board.show(`/examples/${item.image}`, words().photo);
-  const method = state.compare ? state.method : "new";
-  board.draw(marksFor(item, method, { truth: state.compare && state.truth }), options);
-  describeNamed(item);
-  $("compare-says").textContent = state.method === "old" ? words().compareOld : words().compareNew;
-  for (const radio of document.querySelectorAll('input[name="method"]')) radio.checked = radio.value === state.method;
-  $("truth").textContent = state.truth ? words().hideTruth : words().showTruth;
-  $("truth").setAttribute("aria-pressed", state.truth);
-  for (const button of $("samples").children) button.setAttribute("aria-pressed", button.value === item.id);
-  showRate();
+/** Put another line of photos on both inspection screens. */
+function use(set) {
+  current = set;
+  next();
+  belt.load(set);
+  panel.load(set);
+  $(".source").hidden = !set.own;
 }
 
-/** Start from the old method's box and slide to the new one: the page's one gesture. */
-function slide(after = 700) {
-  clearTimeout(timer);
-  state.method = "old";
-  paint({ animate: false });
-  timer = setTimeout(() => {
-    state.method = "new";
-    paint();
-  }, after);
+function note() {
+  if (!loaded) return;
+  const p = $(".note");
+  p.replaceChildren();
+  p.hidden = shown === "kendi" && !current?.own;
+  if (!examples) { p.textContent = t().loadFailed; p.hidden = false; return; }
+  const mine = current?.own && (shown === "tek" || shown === "toplu" || shown === "kendi");
+  const link = Object.assign(document.createElement("a"), { href: "https://doi.org/10.1038/s41597-024-03656-8", textContent: "DsPCBSD+", rel: "noreferrer" });
+  if (mine) p.append(t().ownNoteBefore(found), link, t().ownNoteAfter);
+  else p.append(t().noteBefore, link, t().noteAfter(found));
 }
 
-function choose(item) {
-  state.current = item;
-  clearTimeout(timer);
-  board.clear();
-  paint();
-}
+const theme = $(".theme"), lightNow = matchMedia("(prefers-color-scheme: light)");
+const isLight = () => (root.dataset.theme ? root.dataset.theme === "light" : lightNow.matches);
+const nameTheme = () => (theme.textContent = isLight() ? t().toDark : t().toLight);
 
-function samples() {
-  const items = state.gallery.items.filter((item) => item.section === "sample").slice(0, 8);
-  $("samples").replaceChildren(
-    ...items.map((item, i) => {
-      const button = el("button");
-      button.type = "button";
-      button.value = item.id;
-      button.setAttribute("aria-label", words().sample(i + 1));
-      const image = el("img");
-      image.src = `/examples/${item.image}`;
-      image.alt = "";
-      button.append(image);
-      button.addEventListener("click", () => choose(item));
-      return button;
-    }),
-  );
-}
-
-let how = null;
 function translate() {
-  const t = words();
-  document.documentElement.lang = state.lang;
-  document.title = t.title;
-  for (const node of document.querySelectorAll("[data-text]")) node.textContent = t[node.dataset.text];
-  for (const node of document.querySelectorAll("[data-label]")) node.setAttribute("aria-label", t[node.dataset.label]);
+  root.lang = state.lang;
+  document.title = t().title;
+  for (const node of document.querySelectorAll("[data-text]")) node.textContent = t()[node.dataset.text];
+  for (const node of document.querySelectorAll("[data-label]")) node.setAttribute("aria-label", t()[node.dataset.label]);
   for (const button of document.querySelectorAll(".languages button")) button.setAttribute("aria-pressed", button.value === state.lang);
-  samples();
-  renderTypes($("type-list"), state.gallery, state.lang);
-  renderResults(state.results, state.lang);
-  renderMisses($("miss-list"), state.gallery, state.lang, marksFor);
-  how?.render();
-  paint({ animate: false });
+  nameTheme();
+  belt.translate();
+  panel.translate();
+  own.render();
+  if (examples) {
+    found = percent(examples.results ? examples.results.systems[examples.results.settings.method].location.hit_rate : 0);
+    about.render(examples);
+  }
+  note();
 }
 
-function scrolled() {
-  const opening = $("opening");
-  const room = opening.offsetHeight - innerHeight;
-  const compare = room > 0 && scrollY - opening.offsetTop > room * 0.35;
-  if (compare === state.compare) return;
-  state.compare = compare;
-  $("pane").classList.toggle("compare", compare);
-  if (compare) slide(1100);
-  else {
-    clearTimeout(timer);
-    state.method = "new";
-    paint();
-  }
+theme.addEventListener("click", async () => {
+  const change = () => { root.dataset.theme = isLight() ? "dark" : "light"; store("theme", root.dataset.theme); nameTheme(); };
+  if (still || !document.startViewTransition) return change();
+  root.classList.add("relight");
+  const v = document.startViewTransition(change);
+  await v.ready;
+  root.animate({ clipPath: ["inset(0 100% 0 0)", "inset(0 0 0 0)"] }, { duration: 900, easing: "cubic-bezier(.65,0,.35,1)", pseudoElement: "::view-transition-new(root)" });
+  await v.finished;
+  root.classList.remove("relight");
+});
+lightNow.addEventListener("change", nameTheme);
+for (const button of document.querySelectorAll(".languages button")) {
+  button.addEventListener("click", () => {
+    state.lang = button.value;
+    store("language", state.lang);
+    translate();
+  });
 }
 
 const get = async (url) => {
@@ -176,45 +140,59 @@ const get = async (url) => {
   return response.json();
 };
 
-async function start() {
-  for (const button of document.querySelectorAll(".languages button")) {
-    button.addEventListener("click", () => {
-      state.lang = button.value;
-      try {
-        localStorage.setItem("language", state.lang);
-      } catch {
-        /* private windows may refuse; the page still switches */
-      }
-      translate();
-    });
+async function load() {
+  const [saved, measured, results, status] = await Promise.all(["/api/examples", "/api/measured", "/api/results", "/api/status"].map(get));
+  state.bands = measured.bands ?? [];
+  loaded = true;
+  const here = (path) => `/examples/${path}`;
+  if (saved.photos?.length) {
+    examples = {
+      photos: saved.photos.map((p) => ({ ...p, image: here(p.image), small: here(p.small) })),
+      types: saved.types.map((type) => ({ ...type, image: here(type.image) })),
+      counts: saved.counts,
+      seconds: measured.seconds ?? 0,
+      checked: measured.checked ?? 0,
+      own: false,
+      results: results.available === false ? null : results,
+    };
   }
-  for (const radio of document.querySelectorAll('input[name="method"]')) {
-    radio.addEventListener("change", () => {
-      clearTimeout(timer);
-      state.method = radio.value;
-      paint();
-    });
-  }
-  $("truth").addEventListener("click", () => {
-    state.truth = !state.truth;
-    paint();
-  });
-  $("down").addEventListener("click", () => {
-    const opening = $("opening");
-    scrollTo({ top: opening.offsetTop + (opening.offsetHeight - innerHeight) * 0.7, behavior: "smooth" });
-  });
-
-  const [gallery, results, status] = await Promise.all([get("/api/examples"), get("/api/results"), get("/api/status")]);
-  state.gallery = gallery;
-  state.results = results.available === false ? null : results;
-  state.current = gallery.items.find((item) => item.id === gallery.hero) ?? gallery.items[0] ?? null;
-  how = setupHow(state, marksFor);
-  setupTry(state, status.ready);
-  translate();
-  if (state.current) slide();
-  addEventListener("scroll", scrolled, { passive: true });
-  addEventListener("resize", scrolled);
-  scrolled();
+  return status.ready;
 }
 
-start();
+function begin(ready) {
+  own.setup(ready, (set) => {
+    use(set);
+    const to = set.photos.length > 1 ? "toplu" : "tek";
+    if (location.hash === `#${to}`) show(to, true);
+    else { shown = "kendi"; location.hash = `#${to}`; }
+  });
+  panel.onOpen((piece) => { target = piece; location.hash = "#tek"; });
+  about.onOpen((piece) => {
+    if (current !== examples) use(examples);
+    target = piece;
+    location.hash = "#tek";
+  });
+  $(".back").addEventListener("click", () => {
+    use(examples);
+    const to = shown === "toplu" ? "toplu" : "tek";
+    if (location.hash === `#${to}`) show(to, true);
+    else location.hash = `#${to}`;
+  });
+  addEventListener("hashchange", () => show(wanted()));
+  if (examples) use(examples);
+  translate();
+  show(wanted(), true);
+}
+
+const asked = new URLSearchParams(location.search).get("lang");
+state.lang = [asked, store("language")].find((l) => l in TEXT) ?? "tr";
+translate();
+load()
+  .then(async (ready) => {
+    await document.fonts.ready;
+    begin(ready);
+  })
+  .catch((error) => {
+    console.error(error);
+    $(".note").textContent = t().loadFailed;
+  });

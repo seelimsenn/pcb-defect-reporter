@@ -22,7 +22,10 @@ class FakeFinder:
         self.seen.append((image.size, image.mode))
         if self.error:
             raise self.error
-        return self.found
+        return self.found, [
+            *self.found,
+            {"type": "spur", "box": [0.0, 0.0, 90.0, 9.0], "score": 0.1},
+        ]
 
 
 def photo(size=(60, 40), kind="PNG", mode="RGB"):
@@ -52,6 +55,10 @@ def root(tmp_path):
     (tmp_path / "examples" / "images" / "a.webp").write_bytes(photo(kind="WEBP"))
     (tmp_path / "examples" / "examples.json").write_text('{"items": [{"id": "a"}]}')
     (tmp_path / "results" / "detector_summary.json").write_text('{"test_images": 3}')
+    (tmp_path / "results" / "confidence.json").write_text(
+        '{"photos": 5, "bands": [{"from": 0.48, "right": 1, "of": 2}]}'
+    )
+    (tmp_path / "results" / "speed.json").write_text('{"median_seconds": 0.2}')
     (tmp_path / "secret.txt").write_text("secret")
     return tmp_path
 
@@ -62,7 +69,9 @@ def test_page_and_assets_come_from_this_server(root):
     assert page.status_code == 200 and "<html" in page.text
     assert page.headers["Content-Security-Policy"].startswith("default-src 'self'")
     assert client.get("/static/style.css").status_code == 200
-    assert client.get("/static/js/main.js").status_code == 200
+    for name in ("main", "belt", "panel", "own", "about", "shared", "rules", "text", "theme"):
+        assert client.get(f"/static/js/{name}.js").status_code == 200, name
+    assert "<style" not in page.text and "<script>" not in page.text  # the policy forbids inline
 
 
 def test_saved_examples_and_results(root):
@@ -74,10 +83,19 @@ def test_saved_examples_and_results(root):
         assert client.get(f"/examples/images/{name}").status_code == 404
 
 
+def test_measured_numbers_come_from_the_results(root):
+    assert client_for(root).get("/api/measured").json() == {
+        "bands": [{"from": 0.48, "right": 1, "of": 2}],
+        "checked": 5,
+        "seconds": 0.2,
+    }
+
+
 def test_missing_files_give_empty_answers(tmp_path):
     client = client_for(tmp_path)
     assert client.get("/api/examples").json() == {"items": [], "types": []}
     assert client.get("/api/results").json() == {"available": False}
+    assert client.get("/api/measured").json() == {"bands": [], "checked": 0, "seconds": 0}
 
 
 def test_status_says_whether_the_finder_can_run(root):
@@ -91,6 +109,8 @@ def test_a_photo_comes_back_with_boxes_in_percent(root):
     assert finder.seen == [((60, 40), "RGB")]
     assert (answer["width"], answer["height"]) == (60, 40)
     assert answer["found"] == [{"type": "open", "box": [10.0, 10.0, 50.0, 50.0], "score": 0.912}]
+    assert answer["proposed"] == 2
+    assert answer["candidates"] == [[10.0, 10.0, 50.0, 50.0], [0.0, 0.0, 100.0, 22.5]]
 
 
 def test_no_weights_means_no_live_answers(root):
