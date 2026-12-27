@@ -2,7 +2,7 @@
 // goes wrong and what it cannot do. Everything here is drawn from the saved examples and results.
 
 import { compare, mistakes } from "./rules.js";
-import { $, kind, low, make, number, percent, state, still, t, unsure } from "./shared.js";
+import { $, counted, kind, low, make, number, percent, state, still, t, unsure } from "./shared.js";
 import { TYPES } from "./text.js";
 
 const view = $(".about");
@@ -25,7 +25,7 @@ function frame(src, alt, marks, parent) {
   for (const { box: [x1, y1, x2, y2], name } of marks) {
     const group = document.createElementNS(NS, "g");
     group.setAttribute("class", name);
-    for (const layer of name === "maybe" ? ["core"] : ["edge", "core"]) {
+    for (const layer of name === "candidate" ? ["core"] : ["edge", "core"]) {
       const rect = document.createElementNS(NS, "rect");
       for (const [key, value] of [["class", layer], ["x", x1], ["y", y1], ["width", Math.max(0, x2 - x1)], ["height", Math.max(0, y2 - y1)]]) rect.setAttribute(key, value);
       group.append(rect);
@@ -56,10 +56,10 @@ function decides() {
     text("p", t().decidesLead, part, "lead");
     const list = make("ol", "steps3", part);
     const scores = new Intl.ListFormat(state.lang).format(photo.new.map((n) => number(n.score)));
-    const names = new Intl.ListFormat(state.lang).format(photo.new.map((n) => low(n.type)));
+    const names = counted(photo.new);
     const bar = number(state.bands[0]?.from ?? 0);
     [
-      [t().step1, t().step1Note(photo.proposed, photo.candidates.length), photo.candidates.map((box) => ({ box, name: "maybe" }))],
+      [t().step1, t().step1Note(photo.proposed, photo.candidates.length), photo.candidates.map((box) => ({ box, name: "candidate" }))],
       [t().step2, t().step2Note(bar, photo.new.length, scores), photo.new.map(said)],
       [t().step3, t().step3Note(names.charAt(0).toLocaleUpperCase(state.lang) + names.slice(1)), photo.new.map(said)],
     ].forEach(([title, note, marks], step) => {
@@ -193,7 +193,7 @@ function misses() {
   text("span", t().legendSaid, legend, "said");
   text("span", t().legendLabel, legend, "label");
   const list = make("ul", "misses", part);
-  const names = (items) => new Intl.ListFormat(state.lang).format(items.map((d) => low(d.type))) || t().nothingShort;
+  const names = (items) => counted(items) || t().nothingShort;
   const wrong = data.photos.map((photo, i) => ({ photo, i })).filter(({ photo }) => Object.values(mistakes(photo)).some(Boolean));
   for (const { photo, i } of wrong.slice(0, SHOWN_MISSES)) {
     const item = make("li", "", list);

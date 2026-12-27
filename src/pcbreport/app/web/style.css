@@ -237,7 +237,7 @@ ul, ol { list-style: none; }
 .frame .said .core { stroke: var(--lit); stroke-width: 1.75px; }
 .frame .said.unsure .core { stroke-dasharray: 7px 5px; }
 .frame .label .core { stroke: #fff; stroke-width: 1.75px; stroke-dasharray: 3px 5px; }
-.frame .maybe .core { stroke: var(--lit); stroke-width: 1px; opacity: 0.55; }
+.frame .candidate .core { stroke: var(--lit); stroke-width: 1px; opacity: 0.55; }
 
 .steps3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.5rem; margin-top: 1.25rem; }
 .steps3 h4 { margin-top: 0.75rem; }
@@ -301,7 +301,9 @@ th { font-weight: 400; text-align: left; }
   .bar { gap: 0 0.75rem; }
   .bar h1 { width: 100%; }
   .count, .source { order: 2; width: 100%; font-size: 0.8125rem; }
-  .languages { margin-right: auto; order: -1; }
+  .languages { margin-right: auto; margin-left: -0.6rem; }
+  .numbers td { width: 4.25rem; }
+  .numbers thead th { vertical-align: bottom; }
   .views { column-gap: 0.9rem; }
   .wide { display: none; }
   .own-word { text-transform: capitalize; }

@@ -157,9 +157,7 @@ function trust(score) {
   const start = unsure(score) ? t().notSure : right > 95 ? t().sure : t().fairly;
   return `${start} ${t().howOften(right)}`;
 }
-function tally(photo) { // "2 delik kaçıklığı, 1 çıkıntı"
-  return [...byType(photo.new.map((n) => n.type))].map(([type, n]) => `${n} ${low(type)}`).join(", ");
-}
+const tally = (photo) => [...byType(photo.new.map((n) => n.type))].map(([type, n]) => t().counted(n, low(type))).join(", ");
 function count() {
   const inspected = seen.filter(Boolean).length, flaws = photos.reduce((n, p, i) => n + (seen[i] ? p.new.length : 0), 0);
   $(".count").textContent = inspected ? t().seen(inspected, flaws) : t().waiting(N);

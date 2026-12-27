@@ -1,6 +1,6 @@
 // What both inspection screens need: small helpers, one clock and the words on screen.
 
-import { bandOf } from "./rules.js";
+import { bandOf, byType } from "./rules.js";
 import { TEXT, TYPES } from "./text.js";
 
 export const $ = (q, root = document) => root.querySelector(q);
@@ -20,6 +20,12 @@ export const kind = (type) => TYPES[type][state.lang];
 export const low = (type) => kind(type).name.toLocaleLowerCase(state.lang);
 export const number = (value, digits = 2) =>
   value.toLocaleString(state.lang, { maximumFractionDigits: digits });
+/** "3 fare ısırığı" instead of the same name three times over. */
+export function counted(items) {
+  const counts = byType(items.map((item) => item.type));
+  const repeated = counts.size < items.length;
+  return new Intl.ListFormat(state.lang).format([...counts].map(([type, n]) => (repeated ? t().counted(n, low(type)) : low(type))));
+}
 export const percent = (share) =>
   share.toLocaleString(state.lang, { style: "percent", maximumFractionDigits: 1 });
 

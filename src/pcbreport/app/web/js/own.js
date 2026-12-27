@@ -48,7 +48,9 @@ async function inspect(file) {
   form.append("photo", file);
   const response = await fetch("/api/inspect", { method: "POST", body: form });
   const data = await response.json();
-  if (!response.ok) throw Object.assign(new Error(data.code), { code: data.code });
+  // The name said it was a photo, so a file the finder cannot read is broken or misnamed.
+  const code = data.code === "unsupported_type" ? "unreadable" : data.code;
+  if (!response.ok) throw Object.assign(new Error(code), { code });
   return data;
 }
 
