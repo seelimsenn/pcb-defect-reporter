@@ -113,7 +113,7 @@ const tr = {
   noteAfter: (found) => `, CC BY 4.0) test bölümünden rastgele seçildi, sonuçlar önceden hesaplandı. Model yanılabilir: testteki kusurların ${found} kadarının yerini buldu.`,
   ownNoteBefore: (found) => `Bu fotoğraflar bu bilgisayarda incelendi, başka yere gönderilmedi. Model yanılabilir: testteki kusurların ${found} kadarının yerini buldu. Eğitim verisi: `,
   ownNoteAfter: ", CC BY 4.0.",
-  loadFailed: "Sayfa verisini alamadı. Sunucunun çalıştığından emin olup yenile.",
+  loadFailed: "Sayfa verisini alamadı. Sunucuyu terminalde Ctrl+C ile kapatıp yeniden başlat, sonra sayfayı yenile.",
 
   ownTitle: "Kendi fotoğrafların",
   ownLead: "Bir fotoğraf, birden çok fotoğraf ya da bir klasör seç. Model bu bilgisayarda çalışır; fotoğrafların başka yere gönderilmez.",
@@ -265,7 +265,7 @@ const en = {
   noteAfter: (found) => `, CC BY 4.0); the results were computed beforehand. The finder can be wrong: on the test set it placed ${found} of the flaws.`,
   ownNoteBefore: (found) => `These photos were inspected on this computer and sent nowhere else. The finder can be wrong: on the test set it placed ${found} of the flaws. Training data: `,
   ownNoteAfter: ", CC BY 4.0.",
-  loadFailed: "The page could not get its data. Check that the server is running and reload.",
+  loadFailed: "The page could not get its data. Stop the server with Ctrl+C in the terminal, start it again and reload.",
 
   ownTitle: "Your photos",
   ownLead: "Choose one photo, several, or a folder. The finder runs on this computer; your photos are not sent anywhere else.",
