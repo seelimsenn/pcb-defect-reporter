@@ -4,9 +4,9 @@
 
 Çıplak devre kartının yakın çekim fotoğraflarını veriyorsun, hangi kusurların nerede olduğunu söylüyor. Kusurları, dizüstü bilgisayarda rastgele ağırlıklardan başlayarak eğitilmiş küçük bir nesne bulucu buluyor ve dokuz türden biriyle adlandırıyor. Yerel bir web sayfası onu iş başında gösteriyor: fotoğrafları tek tek ya da hepsini birden inceliyor, ne kadar emin olduğunu söylüyor ve nerede yanıldığını gösteriyor. Senden hiçbir karar istemiyor.
 
-![Tek tek inceleme: kusurun üstünde bir kutu, altında adı ve bulucunun ne kadar emin olduğu](docs/screenshot.png)
+![Tek tek inceleme: kusurun üstünde bir kutu, altında adı ve bulucunun ne kadar emin olduğu](docs/screenshot-tr.png)
 
-![120 fotoğrafın hepsi bir arada, kusur türüne göre ayrılmış; etiketlerle karşılaştırınca yanlış cevaplar çerçeveleniyor](docs/screenshot-all.png)
+![120 fotoğrafın hepsi bir arada, kusur türüne göre ayrılmış; etiketlerle karşılaştırınca yanlış cevaplar çerçeveleniyor](docs/screenshot-all-tr.png)
 
 *Gerçek ekran görüntüleri. Sayfada 120 test fotoğrafı var: tohumu 27 olan rastgele bir sıranın ilk 120 fotoğrafı, elle seçilmedi. Bulucu bunlarda 173 kusur bildiriyor; etiketlerde 201 kusur var. Etiketli kusurların 141 tanesini doğru buluyor, 18 tanesinin türünü yanlış söylüyor, 42 tanesini kaçırıyor ve etiketlerde olmayan 14 kusur bildiriyor. Bu küçük bir örnek; bütün test fotoğraflarındaki sonuçlar [aşağıda](#sonuçlar).*
 
@@ -21,9 +21,9 @@
 
 Türkçe (varsayılan) ya da İngilizce, koyu ya da açık tema. Bilgisayarda "hareketi azalt" açıksa sen istemeden hiçbir şey kıpırdamıyor.
 
-![Kendi fotoğrafların: dosya ya da klasör seçme, kabul edilen dosya türleri ve boyutlar](docs/screenshot-own.png)
+![Kendi fotoğrafların: dosya ya da klasör seçme, kabul edilen dosya türleri ve boyutlar](docs/screenshot-own-tr.png)
 
-![Nasıl çalışıyor: aday kutular, tutulanlar ve adları](docs/screenshot-how.png)
+![Nasıl çalışıyor: aday kutular, tutulanlar ve adları](docs/screenshot-how-tr.png)
 
 ### Ne kadar emin, ne kadar sürüyor
 
