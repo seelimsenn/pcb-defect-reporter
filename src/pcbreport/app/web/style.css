@@ -186,6 +186,7 @@ kbd { font: inherit; font-size: 0.8125rem; color: var(--faint); }
 
 /* --- Header additions, your own photos and the explanations --------------------------------- */
 
+.tools { display: flex; align-items: center; gap: 1.5rem; }
 .languages { display: flex; }
 .languages button { min-width: 2.25rem; min-height: 2.75rem; color: var(--faint); }
 .languages button[aria-pressed="true"] { color: var(--ink); text-decoration: underline 1px; text-underline-offset: 0.4em; }
@@ -299,12 +300,13 @@ th { font-weight: 400; text-align: left; }
   .pause { min-width: 5rem; }
   kbd { display: none; }
   .bar { gap: 0 0.75rem; }
-  .bar h1 { width: 100%; }
+  /* Title left, language and theme right; if they do not fit, together on the next line. */
+  .tools { gap: 0.75rem; }
+  .languages button:first-child { min-width: 1.75rem; text-align: left; }
   .count, .source { order: 2; width: 100%; font-size: 0.8125rem; }
-  .languages { margin-right: auto; margin-left: -0.6rem; }
   .numbers td { width: 4.25rem; }
   .numbers thead th { vertical-align: bottom; }
-  .views { column-gap: 0.9rem; }
+  .views { column-gap: 0.75rem; }
   .wide { display: none; }
   .own-word { text-transform: capitalize; }
   .kind { width: 100%; justify-content: flex-start; }
