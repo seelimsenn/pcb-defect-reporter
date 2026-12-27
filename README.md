@@ -1,10 +1,41 @@
 # PCB defect reporter
 
-Give it a close-up photo of a bare circuit board and it says which defect is on it and where. A small object detector, trained from random weights on a laptop, finds the defects and names them as one of nine types. A local web page shows its answers, how it gets there, what each type means, and where it is wrong.
+Give it close-up photos of bare circuit boards and it says which defects are on them and where. A small object detector, trained from random weights on a laptop, finds the defects and names them as one of nine types. A local web page shows it at work: it goes through photos one at a time or all at once, says how sure it is, and shows where it is wrong. It does not ask you to decide anything.
 
-![The web page: a board photo with one box and the name of the defect](docs/screenshot.png)
+![One photo at a time: a box on the flaw and, below it, its name and how sure the finder is](docs/screenshot.png)
 
-*A real screenshot. The opening photo is chosen by a fixed rule, not by hand: the first in a fixed random order of the test photos that the finder got fully right and whose flaw is large enough to see (its longest side at least 12% of the photo). It does not get every photo right: see [Results](#results).*
+![All 120 photos at once, sorted by defect type, with the wrong answers outlined after comparing with the labels](docs/screenshot-all.png)
+
+*Real screenshots. The page has 120 test photos, the first 120 in one random order with seed 27, not picked by hand. On them the finder reports 173 defects; the labels have 201. It gets 141 of the labelled ones right, gives 18 the wrong type, misses 42, and reports 14 that the labels do not have. These are one small sample; the results on all test photos are [below](#results).*
+
+## The page
+
+| Screen | What it does |
+|---|---|
+| **One by one** (opens first) | Photos ride past one at a time. The finder looks, draws a box, names the flaw, explains in a sentence what it is and why it matters, and says how sure it is. |
+| **All at once** | The same photos in one view: every finding as a small cut, sorted by type, or the whole photos side by side. "Compare with the labels" outlines the wrong answers and adds the missed flaws. |
+| **Your photos** | Pick one photo, many, or a folder. The finder runs on your computer and the answers appear on the same two screens. There are no labels, so there is nothing to compare with. |
+| **How it works** | How a box is chosen, the nine types with one real example each, the results, where it goes wrong, and the limits. |
+
+Turkish (default) or English, dark or light. With "reduce motion" switched on, nothing moves until you ask.
+
+![Your own photos: pick files or a folder, with the file types and sizes accepted](docs/screenshot-own.png)
+
+![How it works: the candidate boxes, the ones that are kept, and their names](docs/screenshot-how.png)
+
+### How sure it is, and how long it takes
+
+The words "sure" and "not sure" come from the validation photos, not from the finder's own score. Each validation finding (763 photos) was checked against the labels: right type, and a box sharing at least 30% with the labelled one.
+
+| Score of the box | Right | What the page says |
+|---|---|---|
+| 0.48 to 0.55 | 133 of 249 (53%) | Not sure |
+| 0.55 to 0.65 | 316 of 381 (83%) | Fairly sure |
+| 0.65 and more | 469 of 474 (99%) | Sure |
+
+One photo takes 0.13 seconds (median; the slowest 0.16) on an Apple M5, processor only, 4 threads. That is the time to run the finder and keep its boxes for one photo at a time, after one warm-up run, over the first 40 of the 120. Reading the file and drawing the page are not in it.
+
+`uv run python -m pcbreport.gallery` makes the page's photos and boxes (`examples/`), the first table (`results/confidence.json`) and the time (`results/speed.json`). It needs the trained weights.
 
 ## Results
 
@@ -69,7 +100,7 @@ uv sync
 uv run pcb-report
 ```
 
-Then open <http://127.0.0.1:8573>. "Try your own photo" is switched on once the finder has been trained on your computer: the weights are not in the repository.
+Then open <http://127.0.0.1:8573>. "Your photos" is switched on once the finder has been trained on your computer: the weights are not in the repository. Photos you pick are sent only to the program on your own computer and are not saved by it.
 
 ### Train the finder again
 
@@ -97,7 +128,7 @@ uv run python -m pcbreport.detector_eval test
 
 This needs the trained weights and overwrites `results/detector_summary.json` with your numbers. The first version's answers are saved in `results/predictions/`, so it does not have to be run again. Measuring on validation (`detector_eval val`) also asks the language model, so it needs `uv sync --extra model` and the first version's trained layers (`python -m pcbreport.model download`, then `python -m pcbreport.train --run main` until it prints `finished`; about 2 hours, Apple silicon only).
 
-The page's examples are rebuilt with `uv run python -m pcbreport.gallery`.
+The page's photos, boxes and numbers are rebuilt with `uv run python -m pcbreport.gallery` (see [above](#how-sure-it-is-and-how-long-it-takes)); the time changes from machine to machine.
 
 ## How it works
 
@@ -111,7 +142,7 @@ The page's examples are rebuilt with `uv run python -m pcbreport.gallery`.
 
 **From candidates to a report.** The finder proposes many boxes with a score. A box is kept at a score of 0.48 or more (chosen on validation), overlapping boxes count as one, and at most four are reported.
 
-**The page.** The photos are 226 pixels wide or smaller cuts of them. They are enlarged with a plain resampling and a light sharpening; nothing is generated. The examples are picked without looking: test photos in one random order with seed 2026, the first twelve as examples, the next four wrong ones under "where it goes wrong" (`gallery.py`). The opening photo, also used to show the steps, is the first in that order that is both fully right and easy to see: every flaw's longest side is at least 12% of the photo. That makes it an easy, successful case, not a typical one.
+**The page.** The photos are 226 pixels wide or smaller cuts of them, shown enlarged with a plain resampling; nothing is generated. "Candidates" in the animation are the 40 strongest of the 100 places the finder proposes. A finding counts as right when the type matches and the boxes overlap enough (`gallery.py`).
 
 **Turkish type names.** "Kısa devre", "Açık devre", "Fare ısırığı" and "Çıkıntı" follow Turkish papers on circuit board inspection ([EJOSAT](https://dergipark.org.tr/en/pub/ejosat/issue/72892/1178188), [MAUN Journal of Science](https://dergipark.org.tr/tr/pub/msufbd/article/1908942)). Sources differ for spurious copper; "Bakır artığı" is used. No Turkish source was found for hole breakout, conductor scratch and the two foreign object types, so those names are plain translations.
 
@@ -126,14 +157,14 @@ The page's examples are rebuilt with `uv run python -m pcbreport.gallery`.
 ## Licences and credits
 
 - Code: MIT, see `LICENSE`.
-- Data: DsPCBSD+, CC BY 4.0. Lv, S., Ouyang, B., Deng, Z. et al. "A dataset for deep learning based detection of printed circuit board surface defect." *Scientific Data* 11, 811 (2024). The few photos in `examples/` and the screenshot show crops of it. The dataset itself is not in the repository.
+- Data: DsPCBSD+, CC BY 4.0. Lv, S., Ouyang, B., Deng, Z. et al. "A dataset for deep learning based detection of printed circuit board surface defect." *Scientific Data* 11, 811 (2024). The photos in `examples/` and the screenshots show crops of it. The dataset itself is not in the repository.
 - Split: "DsPCBSD+ leakage-safer V3 train/validation/test split", CC BY 4.0, doi 10.6084/m9.figshare.34355967.v1.
 - Detector code: torchvision (BSD 3-Clause). Language model of the first version: SmolVLM-500M-Instruct by Hugging Face, Apache 2.0.
 - Font: Source Sans (renamed subset), SIL Open Font License, see `src/pcbreport/app/web/fonts/OFL.txt`.
 
 ## Türkçe özet
 
-Çıplak devre kartının yakın çekim fotoğrafında kusuru bulup adını ve yerini söyleyen küçük bir proje. Nesne bulucu (FCOS, ResNet-18) dizüstü bilgisayarda sıfırdan eğitildi; yerel bir web sayfası sonucu, nasıl bulduğunu, dokuz kusur türünü ve yanıldığı yerleri gösteriyor.
+Çıplak devre kartının yakın çekim fotoğraflarında kusurları bulup adını ve yerini söyleyen küçük bir proje. Nesne bulucu (FCOS, ResNet-18) dizüstü bilgisayarda sıfırdan eğitildi. Yerel web sayfasında model fotoğrafları tek tek ya da topluca inceliyor, ne kadar emin olduğunu ve nerede yanıldığını gösteriyor; kendi fotoğraflarını ya da bir klasörü de verebiliyorsun.
 
 Test fotoğraflarında (1.819) kusurun yeri ilk sürümde %13,3 oranında doğruyken şimdi %79,5; tür puanı (makro F1) 0,583'ten 0,842'ye, baştan sona doğru rapor %10,1'den %62,0'ye çıktı. İlk sürümdeki dil modeli türü bulucudan daha kötü söylediği için artık kullanılmıyor. Her beş kusurdan yaklaşık biri hâlâ bulunamıyor.
 
