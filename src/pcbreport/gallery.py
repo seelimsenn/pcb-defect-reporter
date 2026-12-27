@@ -1,56 +1,43 @@
-"""Build the examples the page shows: python -m pcbreport.gallery
+"""Build what the page shows: python -m pcbreport.gallery
 
 Nothing is picked by hand. The test photos are put in one random order with a fixed seed:
 
-* the first SAMPLES of that order are the examples, right or wrong;
-* the opening photo is the first in that order that the new method got fully right and whose
-  flaws are all large enough to see at a glance;
-* "where it goes wrong" shows the next MISSES photos in the order that it did not get right;
+* the first PHOTOS of that order are the ones the two inspection screens go through, right or wrong;
 * each of the nine types is shown by the next photo that has exactly one flaw, of that type,
   large enough to see (its frame is the dataset's label, not an answer).
+
+The command also measures, on the validation photos, how often the finder is right at each level
+of its score (results/confidence.json), and how long one photo takes (results/speed.json).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import platform
 import random
+import shutil
+import statistics
+import subprocess
+import time
 from pathlib import Path
 
-from PIL import Image, ImageFilter
+import torch
+from PIL import Image
 
-from pcbreport.detector import ROOT, TYPES, WEIGHTS, Finder, keep, report_from
-from pcbreport.detector_eval import SHARES, ask_types, with_types
-from pcbreport.metrics import is_fully_right, read_prediction
-from pcbreport.predict import read_answers
+from pcbreport.detector import ROOT, TYPES, WEIGHTS, Finder, keep
+from pcbreport.metrics import HIT_IOU, match_boxes
 from pcbreport.rows import load_rows, render
 
-SEED = 2026
-SAMPLES = 12
-MISSES = 4
-SHOWN_LARGER = 4  # the 158 pixel view is saved this many times larger
+SEED = 27
+PHOTOS = 120
+LARGE = 474  # the 158 pixel view is saved three times larger
 CANDIDATES = 40
-CANDIDATE_FLOOR = 0.04
 EASY_TO_SEE = 12  # longest side of a type example's box, percent of the view
-
-
-def enlarge(view: Image.Image, times: int) -> Image.Image:
-    """A plain resampling with a light sharpening: nothing is invented, edges stay readable."""
-    larger = view.resize((view.width * times, view.height * times), Image.Resampling.LANCZOS)
-    return larger.filter(ImageFilter.UnsharpMask(radius=times / 2.5, percent=60, threshold=2))
-
-
-def shares_of(box: list[float], width: int, height: int) -> list[float]:
-    x1, y1, x2, y2 = box
-    return [
-        round(v, 1)
-        for v in (x1 / width * 100, y1 / height * 100, x2 / width * 100, y2 / height * 100)
-    ]
-
-
-def short(report: dict | None) -> list[dict]:
-    """The part of a report the page draws."""
-    return [{"type": d["type"], "box": d["box"]} for d in report["defects"]] if report else []
+SURER = (0.55, 0.65)  # where the second and third level of the score start
+BATCH = 8
+THREADS = 4  # of the processor, the same as the page's server
+TIMED = 40  # photos the time per photo is measured on
 
 
 def random_order(rows: list[dict], seed: int = SEED) -> list[dict]:
@@ -64,126 +51,196 @@ def easy_to_see(row: dict) -> bool:
     return all(max(x2 - x1, y2 - y1) >= EASY_TO_SEE for x1, y1, x2, y2 in boxes)
 
 
-def plan(order: list[dict], right: dict[str, bool]) -> dict[str, list[dict]]:
-    """Which photo goes where. `right` says, by file name, whether the new method got it."""
-    hero = next((r for r in order if right[r["file_name"]] and easy_to_see(r)), order[0])
-    samples = order[:SAMPLES]
-    rest = order[SAMPLES:]
-    misses = [row for row in rest if not right[row["file_name"]]][:MISSES]
-    taken = {row["file_name"] for row in [hero, *samples, *misses]}
-    types = []
-    for kind in TYPES:
-        for row in rest:
-            items = row["report"]["defects"]
-            if (
-                row["file_name"] not in taken
-                and len(items) == 1
-                and items[0]["type"] == kind
-                and easy_to_see(row)
-            ):
-                types.append(row)
-                taken.add(row["file_name"])
-                break
-    # The opening photo leads the examples, so that its thumbnail is on the first screen.
-    samples = [hero, *(row for row in samples if row is not hero)]
-    return {"sample": samples, "miss": misses, "type": types, "hero": [hero]}
+def type_rows(rows: list[dict]) -> list[dict]:
+    """For each of the nine types, the first row with one flaw of it that can be seen."""
+
+    def first(kind: str) -> dict:
+        return next(
+            row
+            for row in rows
+            if len(row["report"]["defects"]) == 1
+            and row["report"]["defects"][0]["type"] == kind
+            and easy_to_see(row)
+        )
+
+    return [first(kind) for kind in TYPES]
+
+
+def judged(truth: list[dict], found: list[dict]) -> list[str]:
+    """For each found box: "right", "type" (right place, wrong name) or "extra" (nothing there)."""
+    result = ["extra"] * len(found)
+    pairs = match_boxes([t["box"] for t in truth], [f["box"] for f in found])
+    for label, (index, overlap) in zip(truth, pairs, strict=True):
+        if index is not None and overlap >= HIT_IOU:
+            result[index] = "right" if found[index]["type"] == label["type"] else "type"
+    return result
+
+
+def counts(photos: list[dict]) -> dict[str, int]:
+    outcomes = [o for photo in photos for o in judged(photo["truth"], photo["new"])]
+    labelled = sum(len(photo["truth"]) for photo in photos)
+    right, wrong_type = outcomes.count("right"), outcomes.count("type")
+    return {
+        "photos": len(photos),
+        "found": len(outcomes),
+        "labelled": labelled,
+        "right": right,
+        "wrong_type": wrong_type,
+        "missed": labelled - right - wrong_type,
+        "extra": outcomes.count("extra"),
+        "empty": sum(not photo["new"] for photo in photos),
+    }
+
+
+def band_table(scored: list[tuple[float, bool]], starts: tuple[float, ...]) -> list[dict]:
+    """How many boxes fall in each level of the score, and how many of those were right."""
+    bands = [{"from": start, "right": 0, "of": 0} for start in starts]
+    for score, right in scored:
+        band = [b for b in bands if score >= b["from"]][-1]
+        band["of"] += 1
+        band["right"] += right
+    return bands
+
+
+def enlarge(view: Image.Image) -> Image.Image:
+    """A plain resampling: nothing is invented."""
+    return view.resize((LARGE, LARGE), Image.Resampling.LANCZOS)
+
+
+def percent(box: list[float], side: int) -> list[float]:
+    return [round(min(100.0, max(0.0, 100 * v / side)), 1) for v in box]
+
+
+def find_all(finder: Finder, rows: list[dict], data: Path) -> list[list[dict]]:
+    found: list[list[dict]] = []
+    for start in range(0, len(rows), BATCH):
+        found += finder.find([render(row, data) for row in rows[start : start + BATCH]])
+    return found
+
+
+def confidence(finder: Finder, data: Path, threshold: float) -> dict:
+    rows = load_rows("val", data)
+    scored = []
+    for row, candidates in zip(rows, find_all(finder, rows, data), strict=True):
+        side = row["window"][2] - row["window"][0]
+        kept = keep(candidates, threshold)
+        found = [{"type": c["type"], "box": percent(c["box"], side)} for c in kept]
+        outcomes = judged(row["report"]["defects"], found)
+        scored += [(c["score"], o == "right") for c, o in zip(kept, outcomes, strict=True)]
+    return {
+        "split": "val",
+        "photos": len(rows),
+        "threshold": threshold,
+        "place_overlap": HIT_IOU,
+        "bands": band_table(scored, (threshold, *SURER)),
+    }
+
+
+def machine() -> str:
+    if platform.system() == "Darwin":
+        command = ["sysctl", "-n", "machdep.cpu.brand_string"]
+        return subprocess.run(command, capture_output=True, text=True, check=True).stdout.strip()
+    return platform.processor() or platform.machine()
+
+
+def speed(finder: Finder, images: list[Image.Image], threshold: float) -> dict:
+    """One photo at a time, the way an upload arrives, after one run to warm up."""
+    keep(finder.find(images[:1])[0], threshold)
+    seconds = []
+    for image in images:
+        started = time.perf_counter()
+        keep(finder.find([image])[0], threshold)
+        seconds.append(time.perf_counter() - started)
+    return {
+        "median_seconds": round(statistics.median(seconds), 2),
+        "slowest_seconds": round(max(seconds), 2),
+        "photos": len(images),
+        "device": finder.where,
+        "threads": torch.get_num_threads(),
+        "machine": machine(),
+    }
+
+
+def save_json(path: Path, value: dict, indent: int | None = 1) -> None:
+    text = json.dumps(value, indent=indent, separators=None if indent else (",", ":"))
+    path.write_text(text + "\n", encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--weights", type=Path, default=WEIGHTS)
+    parser.add_argument("--device", default="cpu")
     args = parser.parse_args(argv)
-    data, folder = args.root / "data", args.root / "examples"
-    settings = json.loads((args.root / "results" / "detector_settings.json").read_text())
-    threshold, method = settings["threshold"], settings["method"]
-    rows = load_rows("test", data)
-    old = read_answers(args.root / "results" / "predictions" / "test_tuned.jsonl")
-    finder = Finder.load(args.weights)
+    data, folder, results = args.root / "data", args.root / "examples", args.root / "results"
+    settings = json.loads((results / "detector_settings.json").read_text(encoding="utf-8"))
+    threshold = settings["threshold"]
+    if settings["method"] != "finder":
+        parser.error("the page shows the finder alone; results/detector_settings.json says else")
+    if args.device == "cpu":
+        torch.set_num_threads(THREADS)
+    finder = Finder.load(args.weights, where=args.device)
 
-    order = random_order(rows)
-    found: dict[str, list[dict]] = {}
-
-    def candidates(row: dict) -> list[dict]:
-        if row["file_name"] not in found:
-            found[row["file_name"]] = finder.find([render(row, data)])[0]
-        return found[row["file_name"]]
-
-    def answer(row: dict) -> dict | None:
-        items = [candidates(row)]
-        if method in SHARES:
-            types = ask_types(
-                items, [row], threshold, data, SHARES[method], args.root / "runs" / "gallery.jsonl"
-            )
-            kept = with_types(items, threshold, types)[0]
-        else:
-            kept = keep(items[0], threshold)
-        side = row["window"][2] - row["window"][0]
-        return report_from(kept, side, side)
-
-    right: dict[str, bool] = {}
-    misses, opening = 0, False
-    for index, row in enumerate(order):  # only as far down the order as the plan needs
-        right[row["file_name"]] = is_fully_right(row["report"], answer(row))
-        misses += index >= SAMPLES and not right[row["file_name"]]
-        opening = opening or (right[row["file_name"]] and easy_to_see(row))
-        if misses >= MISSES and opening:
-            break
-    for row in order:
-        right.setdefault(row["file_name"], True)
-    chosen = plan(order, right)
+    order = random_order(load_rows("test", data))
+    chosen = order[:PHOTOS]
+    answers = find_all(finder, chosen, data)
 
     images = folder / "images"
-    images.mkdir(parents=True, exist_ok=True)
-    for stale in images.iterdir():
-        stale.unlink()
+    if images.exists():
+        shutil.rmtree(images)
+    images.mkdir(parents=True)
 
-    def save(row: dict, name: str, times: int) -> str:
-        enlarge(render(row, data), times).save(images / name, quality=90, method=6)
-        return f"images/{name}"
-
-    hero = chosen["hero"][0]
-    items = []
-    for section in ("sample", "miss"):
-        for row in chosen[section]:
-            name = Path(row["file_name"]).stem
-            report = read_prediction(old[row["file_name"]])["report"]
-            item = {
+    photos = []
+    for row, candidates in zip(chosen, answers, strict=True):
+        name = Path(row["file_name"]).stem
+        view = render(row, data)
+        enlarge(view).save(images / f"{name}.webp", quality=82)
+        view.save(images / f"{name}_small.webp", quality=90)
+        side = view.width
+        photos.append(
+            {
                 "id": name,
-                "section": section,
-                "image": save(row, f"{name}.webp", SHOWN_LARGER),
-                "truth": short(row["report"]),
-                "old": short(report),
-                "new": short(answer(row)),
+                "image": f"images/{name}.webp",
+                "small": f"images/{name}_small.webp",
+                "new": [
+                    {
+                        "type": c["type"],
+                        "score": round(c["score"], 3),
+                        "box": percent(c["box"], side),
+                    }
+                    for c in keep(candidates, threshold)
+                ],
+                "truth": [{"type": d["type"], "box": d["box"]} for d in row["report"]["defects"]],
+                "proposed": len(candidates),
+                "candidates": [percent(c["box"], side) for c in candidates[:CANDIDATES]],
             }
-            if row is hero:
-                side = row["window"][2] - row["window"][0]
-                render(row, data).save(images / f"{name}_pixels.png", optimize=True)
-                item["pixels"] = f"images/{name}_pixels.png"
-                item["proposed"] = len(candidates(row))
-                item["scores"] = [round(c["score"], 2) for c in keep(candidates(row), threshold)]
-                item["candidates"] = [
-                    {"box": shares_of(c["box"], side, side), "score": round(c["score"], 3)}
-                    for c in candidates(row)
-                    if c["score"] >= CANDIDATE_FLOOR
-                ][:CANDIDATES]
-            items.append(item)
-    types = [
-        {
-            "type": row["report"]["defects"][0]["type"],
-            "image": save(row, f"type_{row['report']['defects'][0]['type']}.webp", 2),
-            "box": row["report"]["defects"][0]["box"],
-        }
-        for row in chosen["type"]
-    ]
-    gallery = {
-        "seed": SEED,
-        "hero": Path(hero["file_name"]).stem,
-        "items": items,
-        "types": types,
-    }
-    (folder / "examples.json").write_text(json.dumps(gallery, indent=1) + "\n")
-    print(f"{len(items)} examples and {len(types)} type pictures written")
+        )
+
+    types = []
+    for row in type_rows(order[PHOTOS:]):
+        defect = row["report"]["defects"][0]
+        enlarge(render(row, data)).save(images / f"type_{defect['type']}.webp", quality=82)
+        types.append(
+            {
+                "type": defect["type"],
+                "image": f"images/type_{defect['type']}.webp",
+                "box": defect["box"],
+            }
+        )
+
+    total = counts(photos)
+    gallery = {"seed": SEED, "counts": total, "photos": photos, "types": types}
+    save_json(folder / "examples.json", gallery, indent=None)
+
+    sure = confidence(finder, data, threshold)
+    save_json(results / "confidence.json", sure)
+    timed = [render(row, data) for row in chosen[:TIMED]]
+    timing = speed(finder, timed, threshold)
+    save_json(results / "speed.json", timing)
+
+    print(", ".join(f"{key} {value}" for key, value in total.items()))
+    print("confidence:", ", ".join(f"{b['from']}: {b['right']}/{b['of']}" for b in sure["bands"]))
+    print(f"seconds per photo: {timing['median_seconds']} (slowest {timing['slowest_seconds']})")
 
 
 if __name__ == "__main__":

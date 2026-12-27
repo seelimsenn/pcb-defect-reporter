@@ -1,0 +1,23 @@
+{
+ "split": "val",
+ "photos": 763,
+ "threshold": 0.48,
+ "place_overlap": 0.3,
+ "bands": [
+  {
+   "from": 0.48,
+   "right": 133,
+   "of": 249
+  },
+  {
+   "from": 0.55,
+   "right": 316,
+   "of": 381
+  },
+  {
+   "from": 0.65,
+   "right": 469,
+   "of": 474
+  }
+ ]
+}

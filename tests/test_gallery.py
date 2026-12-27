@@ -1,7 +1,21 @@
+import json
+from pathlib import Path
+
 from PIL import Image
 
-from pcbreport.gallery import MISSES, SAMPLES, enlarge, plan, random_order, shares_of, short
+from pcbreport.gallery import (
+    PHOTOS,
+    SEED,
+    band_table,
+    counts,
+    enlarge,
+    judged,
+    random_order,
+    type_rows,
+)
 from pcbreport.metrics import TYPES
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def row(number, kind="spur", box=(10, 10, 40, 30)):
@@ -11,58 +25,90 @@ def row(number, kind="spur", box=(10, 10, 40, 30)):
     }
 
 
-def rows():
-    return [row(i, TYPES[i % len(TYPES)]) for i in range(200)]
+def box(kind, x, score=None):
+    item = {"type": kind, "box": [x, 10, x + 20, 30]}
+    return item if score is None else {**item, "score": score}
 
 
 def test_the_order_is_random_but_the_same_every_time():
-    first = random_order(rows())
-    assert first == random_order(list(reversed(rows())))
-    assert [r["file_name"] for r in first] != [r["file_name"] for r in rows()]
+    rows = [row(i) for i in range(200)]
+    first = random_order(rows)
+    assert first == random_order(list(reversed(rows)))
+    assert [r["file_name"] for r in first] != [r["file_name"] for r in rows]
 
 
-def test_examples_are_the_first_of_the_order_right_or_wrong():
-    order = random_order(rows())
-    right = {r["file_name"]: i % 3 != 0 for i, r in enumerate(order)}
-    chosen = plan(order, right)
-    assert chosen["hero"] == [order[1]]  # the first one the new method got right
-    assert chosen["sample"] == [order[1], order[0], *order[2:SAMPLES]]
-    assert len(chosen["miss"]) == MISSES
-    assert not any(right[r["file_name"]] for r in chosen["miss"])
+def test_a_box_is_right_only_with_the_place_and_the_type():
+    truth = [box("open", 10), box("spur", 60)]
+    found = [box("open", 12), box("short", 60), box("open", 40)]
+    assert judged(truth, found) == ["right", "type", "extra"]
 
 
-def test_every_type_gets_one_picture_that_is_not_already_used():
-    order = random_order(rows())
-    chosen = plan(order, {r["file_name"]: False for r in order})
-    assert [r["report"]["defects"][0]["type"] for r in chosen["type"]] == list(TYPES)
-    used = [r["file_name"] for part in ("sample", "miss", "type") for r in chosen[part]]
-    assert len(used) == len(set(used))
+def test_one_labelled_flaw_cannot_make_two_boxes_right():
+    assert judged([box("open", 10)], [box("open", 11), box("open", 14)]) == ["right", "extra"]
 
 
-def test_tiny_flaws_are_not_used_to_explain_a_type():
-    order = [row(i, "open", (10, 10, 14, 13)) for i in range(30)] + [row(99, "open")]
-    chosen = plan(order, {r["file_name"]: False for r in order})
-    assert [r["file_name"] for r in chosen["type"]] == ["099.jpg"]
-
-
-def test_the_opening_photo_has_flaws_large_enough_to_see():
-    order = [row(i, "open", (10, 10, 14, 13)) for i in range(SAMPLES + 3)] + [row(99, "open")]
-    chosen = plan(order, {r["file_name"]: True for r in order})
-    assert chosen["hero"] == [order[-1]]
-    assert chosen["sample"] == [order[-1], *order[:SAMPLES]]
-    assert "099.jpg" not in [r["file_name"] for r in chosen["type"]]
-
-
-def test_enlarging_keeps_the_shape():
-    assert enlarge(Image.new("RGB", (158, 158), "green"), 4).size == (632, 632)
-
-
-def test_boxes_become_shares_of_the_view():
-    assert shares_of([0, 39.5, 79, 158], 158, 158) == [0.0, 25.0, 50.0, 100.0]
-
-
-def test_only_type_and_box_are_passed_on():
-    assert short(None) == []
-    assert short({"defects": [{"type": "open", "box": [1, 2, 3, 4], "region": "center"}]}) == [
-        {"type": "open", "box": [1, 2, 3, 4]}
+def test_counts_add_up_over_the_photos():
+    photos = [
+        {"new": [box("open", 10, 0.9)], "truth": [box("open", 10), box("spur", 60)]},
+        {"new": [box("short", 10, 0.5), box("open", 70, 0.5)], "truth": [box("open", 10)]},
+        {"new": [], "truth": [box("open", 10)]},
     ]
+    assert counts(photos) == {
+        "photos": 3,
+        "found": 3,
+        "labelled": 4,
+        "right": 1,
+        "wrong_type": 1,
+        "missed": 2,
+        "extra": 1,
+        "empty": 1,
+    }
+
+
+def test_confidence_bands_count_how_often_the_finder_is_right():
+    scored = [(0.48, True), (0.5, False), (0.55, True), (0.64, True), (0.65, False), (0.9, True)]
+    assert band_table(scored, (0.48, 0.55, 0.65)) == [
+        {"from": 0.48, "right": 1, "of": 2},
+        {"from": 0.55, "right": 2, "of": 2},
+        {"from": 0.65, "right": 1, "of": 2},
+    ]
+
+
+def test_every_type_gets_one_picture_large_enough_to_see():
+    rows = [row(i, TYPES[i % len(TYPES)], (10, 10, 14, 13)) for i in range(30)]
+    rows += [row(100 + i, kind) for i, kind in enumerate(TYPES)]
+    chosen = type_rows(rows)
+    assert [r["file_name"] for r in chosen] == [f"{100 + i}.jpg" for i in range(len(TYPES))]
+
+
+def test_enlarging_makes_the_page_size():
+    assert enlarge(Image.new("RGB", (158, 158), "green")).size == (474, 474)
+
+
+def test_the_saved_examples_are_the_ones_the_page_describes():
+    saved = json.loads((ROOT / "examples" / "examples.json").read_text(encoding="utf-8"))
+    assert saved["seed"] == SEED and len(saved["photos"]) == PHOTOS
+    assert saved["counts"] == counts(saved["photos"])
+    assert saved["counts"] == {
+        "photos": 120,
+        "found": 173,
+        "labelled": 201,
+        "right": 141,
+        "wrong_type": 18,
+        "missed": 42,
+        "extra": 14,
+        "empty": 3,
+    }
+    for photo in saved["photos"]:
+        for name in (photo["image"], photo["small"]):
+            assert (ROOT / "examples" / name).is_file(), name
+    assert [t["type"] for t in saved["types"]] == list(TYPES)
+    for item in saved["types"]:
+        assert (ROOT / "examples" / item["image"]).is_file()
+
+
+def test_the_saved_confidence_matches_its_own_rule():
+    saved = json.loads((ROOT / "results" / "confidence.json").read_text(encoding="utf-8"))
+    assert saved["split"] == "val" and saved["photos"] == 763
+    assert [b["from"] for b in saved["bands"]] == [saved["threshold"], 0.55, 0.65]
+    assert all(0 < b["right"] <= b["of"] for b in saved["bands"])
