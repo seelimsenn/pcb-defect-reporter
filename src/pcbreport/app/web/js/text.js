@@ -113,6 +113,7 @@ const tr = {
   noteAfter: (found) => `, CC BY 4.0) test bölümünden rastgele seçildi, sonuçlar önceden hesaplandı. Model yanılabilir: testteki kusurların ${found} kadarının yerini buldu.`,
   ownNoteBefore: (found) => `Bu fotoğraflar bu bilgisayarda incelendi, başka yere gönderilmedi. Model yanılabilir: testteki kusurların ${found} kadarının yerini buldu. Eğitim verisi: `,
   ownNoteAfter: ", CC BY 4.0.",
+  noExamples: "Örnek fotoğraflar okunamadı: examples/examples.json yok ya da bozuk. Dosyayı depodan geri al ya da uv run python -m pcbreport.gallery komutuyla yeniden üret.",
   loadFailed: "Sayfa verisini alamadı. Sunucuyu terminalde Ctrl+C ile kapatıp yeniden başlat, sonra sayfayı yenile.",
 
   ownTitle: "Kendi fotoğrafların",
@@ -265,6 +266,7 @@ const en = {
   noteAfter: (found) => `, CC BY 4.0); the results were computed beforehand. The finder can be wrong: on the test set it placed ${found} of the flaws.`,
   ownNoteBefore: (found) => `These photos were inspected on this computer and sent nowhere else. The finder can be wrong: on the test set it placed ${found} of the flaws. Training data: `,
   ownNoteAfter: ", CC BY 4.0.",
+  noExamples: "The example photos could not be read: examples/examples.json is missing or broken. Restore it from the repository, or make it again with uv run python -m pcbreport.gallery.",
   loadFailed: "The page could not get its data. Stop the server with Ctrl+C in the terminal, start it again and reload.",
 
   ownTitle: "Your photos",

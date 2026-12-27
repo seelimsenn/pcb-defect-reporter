@@ -11,6 +11,24 @@ const SHOWN_MISSES = 6;
 let data = null, open = () => {}, watcher = null;
 export const onOpen = (f) => (open = f);
 
+// A bar grows the first time it is seen, from where it starts to its value, and only that once.
+const grown = new Set();
+let bars = null;
+function grow(row, key) {
+  if (still || grown.has(key)) return;
+  bars ??= new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      if (!isIntersecting) continue;
+      grown.add(target.dataset.bar);
+      bars.unobserve(target);
+      target.classList.remove("wait");
+    }
+  }, { threshold: 0.9 });
+  row.dataset.bar = key;
+  row.classList.add("wait");
+  bars.observe(row);
+}
+
 const text = (tag, content, parent, name) => Object.assign(make(tag, name, parent), { textContent: content });
 
 /** A photo with frames on it. `marks`: [{box, name}], boxes in percent of the photo. */
@@ -91,6 +109,7 @@ function decides() {
     text("strong", words.replace(/\.$/, ""), item);
     text("span", t().sureRange(number(band.from), above ? number(above.from) : null), item, "range");
     make("i", "", item).style.setProperty("--p", share);
+    grow(item, `sure${i}`);
     text("span", t().sureCount(band.right, band.of, Math.round(100 * share)), item);
   });
   text("p", t().sureDashed, sure, "fine");
@@ -153,18 +172,26 @@ function results() {
   make("td", "", head);
   for (const name of [t().oldHead, t().newHead]) text("th", name, head).scope = "col";
   const body = make("tbody", "", table);
-  for (const [name, value, how] of [
+  for (const [i, [name, value, how]] of [
     [t().rowPlace, (s) => s.location.hit_rate, t().rowPlaceHow],
     [t().rowType, (s) => s.macro_f1, t().rowTypeHow],
     [t().rowFull, (s) => s.fully_right, t().rowFullHow],
-  ]) {
+  ].entries()) {
     const row = make("tr", "", body);
     const th = make("th", "", row);
     th.scope = "row";
     text("span", name, th);
     text("small", how, th);
-    text("td", out100(value(before)), row, "is-old");
-    text("td", out100(value(after)), row, "is-new");
+    const [was, is] = [out100(value(before)), out100(value(after))];
+    text("td", was, row, "is-old").dataset.label = t().oldHead;
+    text("td", is, row, "is-new").dataset.label = t().newHead;
+    // Out of 100: the new method's bar, with a mark where the old method's ends.
+    const gauge = make("td", "gauge", row);
+    gauge.setAttribute("aria-hidden", "true");
+    make("i", "", gauge);
+    row.style.setProperty("--old", was / 100);
+    row.style.setProperty("--new", is / 100);
+    grow(row, `result${i}`);
   }
   text("p", t().resultsNote(100 - Math.round(100 * after.location.hit_rate)), part, "fine");
 
@@ -216,6 +243,7 @@ function limits() {
 export function render(saved = data) {
   data = saved;
   if (!data) return;
+  bars?.disconnect();
   view.replaceChildren();
   const intro = make("div", "intro", view);
   text("h2", t().aboutTitle, intro);

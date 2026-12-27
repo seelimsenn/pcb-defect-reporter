@@ -108,3 +108,6 @@ export function sortFiles(files) {
   }
   return { take, skipped };
 }
+
+/** The server answers with no photos when examples.json is missing or cannot be read. */
+export const missingExamples = (saved) => !saved?.photos?.length;

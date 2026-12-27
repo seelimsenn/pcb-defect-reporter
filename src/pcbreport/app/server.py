@@ -187,7 +187,7 @@ def create_app(
 
     @app.get("/api/examples")
     def examples() -> dict[str, Any]:
-        return read_json(root / "examples" / "examples.json", {"items": [], "types": []})
+        return read_json(root / "examples" / "examples.json", {"photos": [], "types": []})
 
     @app.get("/examples/images/{name}")
     def example_image(name: str) -> Response:

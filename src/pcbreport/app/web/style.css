@@ -196,7 +196,8 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 h3, h4, ul, ol, figure, table { margin: 0; padding: 0; font-weight: inherit; font-size: inherit; }
 ul, ol { list-style: none; }
 
-.own, .about { width: min(100%, 66rem); margin: 0 auto; padding: 0.75rem var(--margin) 3rem; }
+/* Titles start on the same left edge as the header and the two inspection screens. */
+.own, .about { width: min(100%, 66rem); margin: 0; padding: 0.75rem var(--margin) 3rem; }
 .intro h2, .part > h3 { font-size: clamp(1.625rem, 4.4vw, 2.5rem); font-weight: 300; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
 .intro p { margin-top: 0.5rem; max-width: 38rem; text-wrap: pretty; }
 .intro .warn, .lead, .fine { color: var(--soft); font-size: 1rem; text-wrap: pretty; }
@@ -250,8 +251,10 @@ ul, ol { list-style: none; }
 .levels li { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 1rem; }
 .levels strong { font-weight: 400; }
 .levels .range { color: var(--soft); text-align: right; }
-.levels i { grid-column: 1 / -1; height: 2px; margin: 0.4rem 0; background: linear-gradient(90deg, var(--copper) calc(var(--p) * 100%), var(--hair) 0); }
-.levels .unsure i { background: repeating-linear-gradient(90deg, var(--copper) 0 7px, transparent 0 12px) 0 0 / calc(var(--p) * 100%) 100% no-repeat, var(--hair); }
+.levels i { grid-column: 1 / -1; position: relative; height: 2px; margin: 0.4rem 0; background: var(--hair); }
+.levels i::after { content: ""; position: absolute; inset: 0; background: var(--copper); clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0); transition: clip-path 900ms var(--ease); }
+.levels .unsure i::after { background: repeating-linear-gradient(90deg, var(--copper) 0 7px, transparent 0 12px); }
+.levels .wait i::after { clip-path: inset(0 100% 0 0); }
 .levels li > span:last-child { grid-column: 1 / -1; color: var(--soft); }
 
 .types { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2rem 1.5rem; margin-top: 1.5rem; }
@@ -261,12 +264,19 @@ ul, ol { list-style: none; }
 
 table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
 th { font-weight: 400; text-align: left; }
-.numbers th, .numbers td { padding: 0.85rem 0; border-bottom: 1px solid var(--hair); vertical-align: top; }
+.numbers, .numbers thead, .numbers tbody { display: block; }
+.numbers tr { display: grid; grid-template-columns: 1fr 7rem 7rem; align-items: start; padding: 0.85rem 0; border-bottom: 1px solid var(--hair); }
+.numbers th, .numbers td { padding: 0; }
+.numbers thead tr { padding: 0 0 0.5rem; }
 .numbers thead th { color: var(--soft); font-size: 0.875rem; text-align: right; }
 .numbers tbody th { padding-right: 1rem; }
 .numbers th span { display: block; }
 .numbers th small { display: block; max-width: 30rem; color: var(--faint); font-size: 0.875rem; }
-.numbers td { width: 7rem; font-size: clamp(1.75rem, 5vw, 2.75rem); font-weight: 300; line-height: 1.1; text-align: right; }
+.numbers td { font-size: clamp(1.75rem, 5vw, 2.75rem); font-weight: 300; line-height: 1.1; text-align: right; }
+.numbers .gauge { grid-column: 1 / -1; position: relative; height: 3px; margin-top: 0.85rem; background: var(--hair); }
+.gauge i { position: absolute; inset: 0; background: var(--copper); clip-path: inset(0 calc((1 - var(--new)) * 100%) 0 0); transition: clip-path 900ms var(--ease); }
+.numbers .wait .gauge i { clip-path: inset(0 calc((1 - var(--old)) * 100%) 0 0); }
+.gauge::after { content: ""; position: absolute; top: -4px; bottom: -4px; left: calc(var(--old) * 100%); width: 2px; margin-left: -1px; background: var(--ink); }
 .numbers .is-old { color: var(--faint); }
 .numbers .is-new, .paper .is-new { color: var(--copper); }
 .scroll { overflow-x: auto; }
@@ -286,6 +296,10 @@ th { font-weight: 400; text-align: left; }
 .limits { display: grid; gap: 0.75rem; max-width: 40rem; margin-top: 1.25rem; }
 .limits li { color: var(--soft); text-wrap: pretty; }
 
+/* No saved examples to show: nothing but the reason, where the eye is. */
+.station[data-empty] :is(.one, .panel) { display: none; }
+.station[data-empty]:not([data-view="nasil"]) .note { align-self: start; padding-top: 2rem; text-align: left; font-size: 1rem; color: var(--ink); }
+
 /* The header needs a second line for the screens before the window gets narrow. */
 @media (max-width: 80rem) {
   :root { --chrome: 28.4rem; }
@@ -304,8 +318,15 @@ th { font-weight: 400; text-align: left; }
   .tools { gap: 0.75rem; }
   .languages button:first-child { min-width: 1.75rem; text-align: left; }
   .count, .source { order: 2; width: 100%; font-size: 0.8125rem; }
-  .numbers td { width: 4.25rem; }
-  .numbers thead th { vertical-align: bottom; }
+  /* Results: name and explanation across the whole width, the two numbers under them. */
+  .numbers thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .numbers tr { grid-template-columns: 1fr 1fr; }
+  .numbers tbody th { grid-column: 1 / -1; padding: 0 0 0.6rem; }
+  .numbers .is-old { text-align: left; }
+  .numbers .is-old::after, .numbers .is-new::after { content: attr(data-label); display: block; color: var(--soft); font-size: 0.875rem; font-weight: 400; }
+  .types, .misses { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 0.75rem; }
+  .types h4 { font-size: 1rem; }
+  .types p, .misses { font-size: 0.875rem; }
   .views { column-gap: 0.75rem; }
   .wide { display: none; }
   .own-word { text-transform: capitalize; }

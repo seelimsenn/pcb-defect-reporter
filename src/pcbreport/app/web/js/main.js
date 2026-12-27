@@ -5,6 +5,7 @@ import * as belt from "./belt.js";
 import * as own from "./own.js";
 import * as panel from "./panel.js";
 import { $, next, percent, state, station, still, t } from "./shared.js";
+import { missingExamples } from "./rules.js";
 import { TEXT } from "./text.js";
 
 const VIEWS = { tek: ".one", toplu: ".panel", kendi: ".own", nasil: ".about" };
@@ -87,7 +88,8 @@ function note() {
   const p = $(".note");
   p.replaceChildren();
   p.hidden = shown === "kendi" && !current?.own;
-  if (!examples) { p.textContent = t().loadFailed; p.hidden = false; return; }
+  station.toggleAttribute("data-empty", !examples && !current?.own);
+  if (!examples && !current?.own) { p.textContent = t().noExamples; p.hidden = false; return; }
   const mine = current?.own && (shown === "tek" || shown === "toplu" || shown === "kendi");
   const link = Object.assign(document.createElement("a"), { href: "https://doi.org/10.1038/s41597-024-03656-8", textContent: "DsPCBSD+", rel: "noreferrer" });
   if (mine) p.append(t().ownNoteBefore(found), link, t().ownNoteAfter);
@@ -145,7 +147,7 @@ async function load() {
   state.bands = measured.bands ?? [];
   loaded = true;
   const here = (path) => `/examples/${path}`;
-  if (saved.photos?.length) {
+  if (!missingExamples(saved)) {
     examples = {
       photos: saved.photos.map((p) => ({ ...p, image: here(p.image), small: here(p.small) })),
       types: saved.types.map((type) => ({ ...type, image: here(type.image) })),
@@ -179,6 +181,7 @@ function begin(ready) {
     else location.hash = `#${to}`;
   });
   addEventListener("hashchange", () => show(wanted()));
+  $(".back").hidden = !examples;
   if (examples) use(examples);
   translate();
   show(wanted(), true);

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { bandOf, byType, compare, grid, mistakes, overlap, piece, sortFiles, squared, toCsv } from "../../src/pcbreport/app/web/js/rules.js";
+import { bandOf, byType, compare, grid, missingExamples, mistakes, overlap, piece, sortFiles, squared, toCsv } from "../../src/pcbreport/app/web/js/rules.js";
 import { TEXT, TYPES } from "../../src/pcbreport/app/web/js/text.js";
 
 const web = new URL("../../src/pcbreport/app/web/", import.meta.url);
@@ -112,4 +112,12 @@ test("every word the page asks for exists", async () => {
       assert.ok(TEXT.tr[key] !== undefined, `${name}.js: ${key}`);
     }
   }
+});
+
+test("a missing examples file is told apart and explained in both languages", () => {
+  // what the server answers when examples.json is missing (tests/test_server.py checks the same)
+  assert.equal(missingExamples({ photos: [], types: [] }), true);
+  assert.equal(missingExamples({ items: [], types: [] }), true);
+  assert.equal(missingExamples({ photos: [{ id: "a" }] }), false);
+  for (const words of Object.values(TEXT)) assert.match(words.noExamples, /examples\/examples\.json.*pcbreport\.gallery/);
 });

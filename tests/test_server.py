@@ -53,7 +53,7 @@ def root(tmp_path):
     (tmp_path / "examples" / "images").mkdir(parents=True)
     (tmp_path / "results").mkdir()
     (tmp_path / "examples" / "images" / "a.webp").write_bytes(photo(kind="WEBP"))
-    (tmp_path / "examples" / "examples.json").write_text('{"items": [{"id": "a"}]}')
+    (tmp_path / "examples" / "examples.json").write_text('{"photos": [{"id": "a"}]}')
     (tmp_path / "results" / "detector_summary.json").write_text('{"test_images": 3}')
     (tmp_path / "results" / "confidence.json").write_text(
         '{"photos": 5, "bands": [{"from": 0.48, "right": 1, "of": 2}]}'
@@ -76,7 +76,7 @@ def test_page_and_assets_come_from_this_server(root):
 
 def test_saved_examples_and_results(root):
     client = client_for(root)
-    assert client.get("/api/examples").json() == {"items": [{"id": "a"}]}
+    assert client.get("/api/examples").json() == {"photos": [{"id": "a"}]}
     assert client.get("/api/results").json() == {"test_images": 3}
     assert client.get("/examples/images/a.webp").status_code == 200
     for name in ("missing.webp", "..%2F..%2Fsecret.txt", "secret.txt"):
@@ -93,7 +93,11 @@ def test_measured_numbers_come_from_the_results(root):
 
 def test_missing_files_give_empty_answers(tmp_path):
     client = client_for(tmp_path)
-    assert client.get("/api/examples").json() == {"items": [], "types": []}
+    # an empty list under the name the page reads, so that it can say what is wrong
+    assert client.get("/api/examples").json() == {"photos": [], "types": []}
+    (tmp_path / "examples").mkdir()
+    (tmp_path / "examples" / "examples.json").write_text("{broken")
+    assert client.get("/api/examples").json() == {"photos": [], "types": []}
     assert client.get("/api/results").json() == {"available": False}
     assert client.get("/api/measured").json() == {"bands": [], "checked": 0, "seconds": 0}
 
