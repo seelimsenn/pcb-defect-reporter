@@ -1,6 +1,6 @@
 {
- "median_seconds": 0.15,
- "slowest_seconds": 0.22,
+ "median_seconds": 0.13,
+ "slowest_seconds": 0.16,
  "photos": 40,
  "device": "cpu",
  "threads": 4,
