@@ -1,96 +1,98 @@
-# PCB defect reporter
+# Devre kartı kusur raporu
 
-Give it close-up photos of bare circuit boards and it says which defects are on them and where. A small object detector, trained from random weights on a laptop, finds the defects and names them as one of nine types. A local web page shows it at work: it goes through photos one at a time or all at once, says how sure it is, and shows where it is wrong. It does not ask you to decide anything.
+**Türkçe** · [English](README.en.md)
 
-![One photo at a time: a box on the flaw and, below it, its name and how sure the finder is](docs/screenshot.png)
+Çıplak devre kartının yakın çekim fotoğraflarını veriyorsun, hangi kusurların nerede olduğunu söylüyor. Kusurları, dizüstü bilgisayarda rastgele ağırlıklardan başlayarak eğitilmiş küçük bir nesne bulucu buluyor ve dokuz türden biriyle adlandırıyor. Yerel bir web sayfası onu iş başında gösteriyor: fotoğrafları tek tek ya da hepsini birden inceliyor, ne kadar emin olduğunu söylüyor ve nerede yanıldığını gösteriyor. Senden hiçbir karar istemiyor.
 
-![All 120 photos at once, sorted by defect type, with the wrong answers outlined after comparing with the labels](docs/screenshot-all.png)
+![Tek tek inceleme: kusurun üstünde bir kutu, altında adı ve bulucunun ne kadar emin olduğu](docs/screenshot.png)
 
-*Real screenshots. The page has 120 test photos, the first 120 in one random order with seed 27, not picked by hand. On them the finder reports 173 defects; the labels have 201. It gets 141 of the labelled ones right, gives 18 the wrong type, misses 42, and reports 14 that the labels do not have. These are one small sample; the results on all test photos are [below](#results).*
+![120 fotoğrafın hepsi bir arada, kusur türüne göre ayrılmış; etiketlerle karşılaştırınca yanlış cevaplar çerçeveleniyor](docs/screenshot-all.png)
 
-## The page
+*Gerçek ekran görüntüleri. Sayfada 120 test fotoğrafı var: tohumu 27 olan rastgele bir sıranın ilk 120 fotoğrafı, elle seçilmedi. Bulucu bunlarda 173 kusur bildiriyor; etiketlerde 201 kusur var. Etiketli kusurların 141 tanesini doğru buluyor, 18 tanesinin türünü yanlış söylüyor, 42 tanesini kaçırıyor ve etiketlerde olmayan 14 kusur bildiriyor. Bu küçük bir örnek; bütün test fotoğraflarındaki sonuçlar [aşağıda](#sonuçlar).*
 
-| Screen | What it does |
+## Sayfa
+
+| Ekran | Ne yapıyor |
 |---|---|
-| **One by one** (opens first) | Photos ride past one at a time. The finder looks, draws a box, names the flaw, explains in a sentence what it is and why it matters, and says how sure it is. |
-| **All at once** | The same photos in one view: every finding as a small cut, sorted by type, or the whole photos side by side. "Compare with the labels" outlines the wrong answers and adds the missed flaws. |
-| **Your photos** | Pick one photo, many, or a folder. The finder runs on your computer and the answers appear on the same two screens. There are no labels, so there is nothing to compare with. |
-| **How it works** | How a box is chosen, the nine types with one real example each, the results, where it goes wrong, and the limits. |
+| **Tek tek inceleme** (ilk açılan) | Fotoğraflar sırayla geçiyor. Bulucu bakıyor, kutuyu çiziyor, kusurun adını söylüyor, ne olduğunu ve neden önemli olduğunu bir cümleyle açıklıyor ve ne kadar emin olduğunu yazıyor. |
+| **Toplu inceleme** | Aynı fotoğraflar tek ekranda: her bulgu türüne göre ayrılmış küçük bir parça olarak ya da bütün fotoğraflar yan yana. "Etiketle karşılaştır" yanlış cevapları çerçeveliyor ve kaçan kusurları ekliyor. |
+| **Kendi fotoğrafların** | Bir fotoğraf, birkaç fotoğraf ya da bir klasör seçiyorsun. Bulucu senin bilgisayarında çalışıyor ve cevaplar aynı iki ekranda görünüyor. Etiket olmadığı için karşılaştıracak bir şey yok. |
+| **Nasıl çalışıyor** | Bir kutunun nasıl seçildiği, her biri gerçek bir örnekle dokuz tür, sonuçlar, yanıldığı yerler ve sınırları. |
 
-Turkish (default) or English, dark or light. With "reduce motion" switched on, nothing moves until you ask.
+Türkçe (varsayılan) ya da İngilizce, koyu ya da açık tema. Bilgisayarda "hareketi azalt" açıksa sen istemeden hiçbir şey kıpırdamıyor.
 
-![Your own photos: pick files or a folder, with the file types and sizes accepted](docs/screenshot-own.png)
+![Kendi fotoğrafların: dosya ya da klasör seçme, kabul edilen dosya türleri ve boyutlar](docs/screenshot-own.png)
 
-![How it works: the candidate boxes, the ones that are kept, and their names](docs/screenshot-how.png)
+![Nasıl çalışıyor: aday kutular, tutulanlar ve adları](docs/screenshot-how.png)
 
-### How sure it is, and how long it takes
+### Ne kadar emin, ne kadar sürüyor
 
-The words "sure" and "not sure" come from the validation photos, not from the finder's own score. Each validation finding (763 photos) was checked against the labels: right type, and a box sharing at least 30% with the labelled one.
+"Emin" ve "emin değil" sözleri bulucunun kendi puanından değil, doğrulama fotoğraflarından geliyor. Doğrulamadaki her bulgu (763 fotoğraf) etiketlerle karşılaştırıldı: türü doğru mu, kutusu etiketli kutuyla en az %30 örtüşüyor mu?
 
-| Score of the box | Right | What the page says |
+| Kutunun puanı | Doğru çıkan | Sayfa ne diyor |
 |---|---|---|
-| 0.48 to 0.55 | 133 of 249 (53%) | Not sure |
-| 0.55 to 0.65 | 316 of 381 (83%) | Fairly sure |
-| 0.65 and more | 469 of 474 (99%) | Sure |
+| 0,48 - 0,55 | 249 bulgunun 133'ü (%53) | Emin değil |
+| 0,55 - 0,65 | 381 bulgunun 316'sı (%83) | Oldukça emin |
+| 0,65 ve üstü | 474 bulgunun 469'u (%99) | Emin |
 
-One photo takes 0.13 seconds (median; the slowest 0.16) on an Apple M5, processor only, 4 threads. That is the time to run the finder and keep its boxes for one photo at a time, after one warm-up run, over the first 40 of the 120. Reading the file and drawing the page are not in it.
+Bir fotoğraf 0,13 saniye sürüyor (ortanca; en yavaşı 0,16). Ölçüm Apple M5'te, yalnız işlemciyle ve 4 iş parçacığıyla yapıldı. Bu, bir ısınma turundan sonra, 120 fotoğrafın ilk 40'ında, her seferinde tek fotoğraf için bulucuyu çalıştırıp kutularını seçme süresi. Dosyayı okumak ve sayfayı çizmek dahil değil.
 
-`uv run python -m pcbreport.gallery` makes the page's photos and boxes (`examples/`), the first table (`results/confidence.json`) and the time (`results/speed.json`). It needs the trained weights.
+`uv run python -m pcbreport.gallery` komutu sayfanın fotoğraflarını ve kutularını (`examples/`), yukarıdaki tabloyu (`results/confidence.json`) ve süreyi (`results/speed.json`) üretiyor. Bunun için eğitilmiş ağırlıklar gerekiyor.
 
-## Results
+## Sonuçlar
 
-1,819 test photos. Place counts when the reported box and the labelled box share at least 30% of the area they cover together (intersection over union 0.3).
+1.819 test fotoğrafı. Bildirilen kutu ile etiketli kutu, birlikte kapladıkları alanın en az %30'unu paylaşıyorsa yer doğru sayılıyor (IoU 0,3).
 
-| Method | Type, macro F1 (95% interval) | Place found | Place found, off-centre defects | Type and place, F1 | Whole report right |
+| Yöntem | Tür, makro F1 (%95 aralığı) | Yeri bulunan | Yeri bulunan, ortadan uzak kusurlar | Tür ve yer, F1 | Raporun tamamı doğru |
 |---|---|---|---|---|---|
-| Always the most common type, typical place | 0.041 (0.038 to 0.043) | 5.8% | 0.1% | 0.008 | 0.7% |
-| First version (language model) | 0.583 (0.561 to 0.601) | 13.3% | 6.6% | 0.115 | 10.1% |
-| Object finder | 0.842 (0.828 to 0.855) | 79.5% | 77.2% | 0.775 | 62.0% |
+| Hep en sık görülen tür, tipik yer | 0,041 (0,038 - 0,043) | %5,8 | %0,1 | 0,008 | %0,7 |
+| İlk sürüm (dil modeli) | 0,583 (0,561 - 0,601) | %13,3 | %6,6 | 0,115 | %10,1 |
+| Nesne bulucu | 0,842 (0,828 - 0,855) | %79,5 | %77,2 | 0,775 | %62,0 |
 
-- **Type, macro F1:** is each defect type named for the photo, averaged over the nine types.
-- **Place found:** share of labelled defects with a reported box on them. At the stricter 50% overlap the finder places 73.7% and the first version 5.6%.
-- **Type and place, F1:** both right for the same defect.
-- **Whole report right:** every defect with its type and place, and nothing extra.
+- **Tür, makro F1:** fotoğraftaki her kusur türü söylenmiş mi; dokuz türün ortalaması.
+- **Yeri bulunan:** etiketli kusurlardan, üstünde bildirilen bir kutu olanların payı. Daha sıkı olan %50 örtüşmede bulucu kusurların %73,7'sinin yerini buluyor, ilk sürüm %5,6'sının.
+- **Tür ve yer, F1:** aynı kusur için ikisi de doğru.
+- **Raporun tamamı doğru:** her kusur türüyle ve yeriyle doğru, fazladan hiçbir şey yok.
 
-The threshold and the method were chosen on the validation photos and the test was run once for the finder. The test photos had been looked at before, when the first version was scored, and that result (the boxes were mostly in the middle) is why the finder was built.
+Eşik ve yöntem doğrulama fotoğraflarında seçildi; bulucu için test bir kez çalıştırıldı. Test fotoğraflarına daha önce, ilk sürüm ölçülürken bakılmıştı ve bulucunun yapılma nedeni de o sonuç (kutular çoğunlukla ortadaydı).
 
-### What the first version got wrong, and whether a language model still helps
+### İlk sürüm nerede yanıldı, dil modeli hâlâ işe yarar mı
 
-The first version of this project fine-tuned a 500M-parameter vision-language model ([SmolVLM-500M-Instruct](https://huggingface.co/HuggingFaceTB/SmolVLM-500M-Instruct)) to write the whole report as text. It named types fairly well but could not place them: 38% of all its boxes were the very same one, `[46, 46, 54, 54]`, in the middle of the photo.
+Bu projenin ilk sürümü, 500 milyon parametreli bir görüntü-dil modeline ([SmolVLM-500M-Instruct](https://huggingface.co/HuggingFaceTB/SmolVLM-500M-Instruct)) ince ayar yapıp bütün raporu metin olarak yazdırıyordu. Türleri fena söylemedi ama yerlerini bulamadı: bütün kutularının %38'i birebir aynıydı, fotoğrafın ortasındaki `[46, 46, 54, 54]`.
 
-For the second version three arrangements were compared on validation: the finder alone, and the finder for the place with the language model naming the type from a cut around each box, at two cut sizes.
+İkinci sürüm için doğrulamada üç düzen karşılaştırıldı: yalnız bulucu ve yeri bulucunun bulduğu, türü ise dil modelinin her kutunun çevresinden kesilen bir parçaya bakarak söylediği, iki kesme boyunda denenen düzen.
 
-| Method | Type, macro F1 (95% interval) | Place found | Place found, off-centre defects | Type and place, F1 | Whole report right |
+| Yöntem | Tür, makro F1 (%95 aralığı) | Yeri bulunan | Yeri bulunan, ortadan uzak kusurlar | Tür ve yer, F1 | Raporun tamamı doğru |
 |---|---|---|---|---|---|
-| First version (language model) | 0.553 (0.521 to 0.582) | 12.2% | 5.1% | 0.099 | 8.9% |
-| Object finder | 0.828 (0.803 to 0.850) | 78.7% | 76.0% | 0.779 | 65.9% |
-| Finder's place, language model's type (cut 70% of the photo) | 0.565 (0.535 to 0.593) | 78.7% | 76.0% | 0.526 | 44.2% |
-| Finder's place, language model's type (cut 100% of the photo) | 0.570 (0.538 to 0.599) | 78.7% | 76.0% | 0.515 | 45.5% |
+| İlk sürüm (dil modeli) | 0,553 (0,521 - 0,582) | %12,2 | %5,1 | 0,099 | %8,9 |
+| Nesne bulucu | 0,828 (0,803 - 0,850) | %78,7 | %76,0 | 0,779 | %65,9 |
+| Yer bulucudan, tür dil modelinden (parça boyu fotoğrafın %70'i) | 0,565 (0,535 - 0,593) | %78,7 | %76,0 | 0,526 | %44,2 |
+| Yer bulucudan, tür dil modelinden (parça boyu fotoğrafın %100'ü) | 0,570 (0,538 - 0,599) | %78,7 | %76,0 | 0,515 | %45,5 |
 
-**The language model added nothing.** Letting it name the type made the type score much worse (0.565 and 0.570 against 0.828). So the page and the upload use the finder alone. The sentence in a report is written by a fixed rule from the type and the place, so it cannot invent a cause.
+**Dil modeli hiçbir şey katmadı.** Türü ona söyletmek tür puanını çok düşürdü (0,828 yerine 0,565 ve 0,570). Bu yüzden hem sayfa hem yüklediğin fotoğraflar yalnız bulucuyu kullanıyor. Rapordaki cümle, tür ve yerden sabit bir kuralla yazılıyor; yani bir neden uyduramaz.
 
-### Per type, and next to the dataset's paper
+### Tür tür ve veri setinin makalesiyle yan yana
 
-AP at 50% overlap on the 1,846 whole test photos, the usual score for object detectors.
+1.846 tam test fotoğrafında %50 örtüşmedeki AP; nesne bulucuların alışılmış puanı.
 
-| Defect type | This project | Co-DETR (paper) | YOLOv6-L6 (paper) |
+| Kusur türü | Bu proje | Co-DETR (makale) | YOLOv6-L6 (makale) |
 |---|---|---|---|
-| Short | 0.776 | 0.885 | 0.898 |
-| Spur | 0.683 | 0.842 | 0.826 |
-| Spurious copper | 0.526 | 0.825 | 0.830 |
-| Open | 0.703 | 0.898 | 0.923 |
-| Mouse bite | 0.636 | 0.836 | 0.843 |
-| Hole breakout | 0.964 | 0.973 | 0.971 |
-| Conductor scratch | 0.573 | 0.727 | 0.746 |
-| Conductor foreign object | 0.479 | 0.741 | 0.743 |
-| Base material foreign object | 0.777 | 0.900 | 0.881 |
-| **Mean (mAP50)** | **0.680** | **0.848** | **0.851** |
+| Kısa devre | 0,776 | 0,885 | 0,898 |
+| Çıkıntı | 0,683 | 0,842 | 0,826 |
+| Bakır artığı | 0,526 | 0,825 | 0,830 |
+| Açık devre | 0,703 | 0,898 | 0,923 |
+| Fare ısırığı | 0,636 | 0,836 | 0,843 |
+| Delik kaçıklığı | 0,964 | 0,973 | 0,971 |
+| Yol çiziği | 0,573 | 0,727 | 0,746 |
+| Yolda yabancı madde | 0,479 | 0,741 | 0,743 |
+| Tabanda yabancı madde | 0,777 | 0,900 | 0,881 |
+| **Ortalama (mAP50)** | **0,680** | **0,848** | **0,851** |
 
-The paper's numbers are a yardstick, not a ranking. It used much larger models and inputs (1333x800 and 1280x1280 against 384x384 here), and it split all photos at random 8:2, while the split here removes near-identical photos (`results/paper_baseline.json` records where the numbers were read). The finder is clearly behind, most on spurious copper and foreign matter on copper.
+Makalenin sayıları bir sıralama değil, ölçü çubuğu. Makale çok daha büyük modeller ve girdiler kullandı (buradaki 384x384'e karşı 1333x800 ve 1280x1280) ve bütün fotoğrafları rastgele 8:2 böldü; buradaki bölme ise neredeyse aynı olan fotoğrafları ayıklıyor (sayıların nereden okunduğu `results/paper_baseline.json` içinde). Bulucu açıkça geride; en çok da bakır artığında ve yoldaki yabancı maddede.
 
-## Run it
+## Çalıştırma
 
-You need [uv](https://docs.astral.sh/uv/). Looking at the page and its saved examples needs no download of photos or weights:
+[uv](https://docs.astral.sh/uv/) gerekiyor. Sayfaya ve hazır örneklerine bakmak için fotoğraf ya da ağırlık indirmek gerekmiyor:
 
 ```bash
 uv sync
@@ -100,11 +102,11 @@ uv sync
 uv run pcb-report
 ```
 
-Then open <http://127.0.0.1:8573>. "Your photos" is switched on once the finder has been trained on your computer: the weights are not in the repository. Photos you pick are sent only to the program on your own computer and are not saved by it.
+Sonra <http://127.0.0.1:8573> adresini aç. "Kendi fotoğrafların" ekranı, bulucu senin bilgisayarında eğitildikten sonra çalışır: ağırlıklar depoda yok. Seçtiğin fotoğraflar yalnız kendi bilgisayarındaki programa gider ve program onları kaydetmez.
 
-### Train the finder again
+### Bulucuyu yeniden eğitmek
 
-Measured on an Apple M5 MacBook Air with 16 GB. The code uses the Apple GPU, or the processor if there is none, which would be far slower; it does not use NVIDIA GPUs.
+16 GB bellekli Apple M5 MacBook Air'de ölçüldü. Kod Apple'ın grafik işlemcisini (GPU), o yoksa normal işlemciyi kullanır (çok daha yavaş olur); NVIDIA ekran kartlarını kullanmaz.
 
 ```bash
 uv run python -m pcbreport.download
@@ -118,60 +120,50 @@ uv run python -m pcbreport.prepare
 uv run python -m pcbreport.detector_train --log runs/detector/log.jsonl
 ```
 
-`download` fetches the dataset from figshare (129 MB) and checks every photo against its published hash. Training is 12,000 steps and can be stopped and started with the same command; `--max-minutes 20` stops it by itself. The saved run (`results/logs/detector_training.jsonl`) added up to about 2.6 hours of step time, not counting validation or pauses. An interrupted and a new run see the same photos, but results on another machine will differ slightly.
+`download`, veri setini figshare'den indirir (129 MB) ve her fotoğrafı yayımlanmış özetiyle (hash) karşılaştırır. Eğitim 12.000 adımdır, durdurulup aynı komutla sürdürülebilir; `--max-minutes 20` kendiliğinden durdurur. Kayıtlı eğitim (`results/logs/detector_training.jsonl`) doğrulama ve molalar hariç yaklaşık 2,6 saat adım süresi tuttu. Yarıda kesilen eğitim de baştan yapılan da aynı fotoğrafları görür, ama başka bir bilgisayarda sonuç biraz farklı çıkar.
 
-### Measure again
+### Yeniden ölçmek
 
 ```bash
 uv run python -m pcbreport.detector_eval test
 ```
 
-This needs the trained weights and overwrites `results/detector_summary.json` with your numbers. The first version's answers are saved in `results/predictions/`, so it does not have to be run again. Measuring on validation (`detector_eval val`) also asks the language model, so it needs `uv sync --extra model` and the first version's trained layers (`python -m pcbreport.model download`, then `python -m pcbreport.train --run main` until it prints `finished`; about 2 hours, Apple silicon only).
+Bunun için eğitilmiş ağırlıklar gerekir ve `results/detector_summary.json` dosyasının üstüne senin sayılarını yazar. İlk sürümün cevapları `results/predictions/` içinde kayıtlı, yani onu yeniden çalıştırmak gerekmez. Doğrulamada ölçmek (`detector_eval val`) dil modeline de soru sorar; bu yüzden `uv sync --extra model` ve ilk sürümün eğitilmiş katmanları gerekir (`python -m pcbreport.model download`, sonra `finished` yazana kadar `python -m pcbreport.train --run main`; yaklaşık 2 saat, yalnız Apple işlemcilerde).
 
-The page's photos, boxes and numbers are rebuilt with `uv run python -m pcbreport.gallery` (see [above](#how-sure-it-is-and-how-long-it-takes)); the time changes from machine to machine.
+Sayfanın fotoğrafları, kutuları ve sayıları `uv run python -m pcbreport.gallery` ile yeniden üretilir ([yukarıya](#ne-kadar-emin-ne-kadar-sürüyor) bak); süre bilgisayardan bilgisayara değişir.
 
-## How it works
+## Nasıl çalışıyor
 
-**Data.** [DsPCBSD+](https://doi.org/10.1038/s41597-024-03656-8) has 10,259 close-up photos from an automated optical inspection machine, with 20,276 boxes in nine defect types.
+**Veri.** [DsPCBSD+](https://doi.org/10.1038/s41597-024-03656-8), otomatik bir optik denetim makinesinden 10.259 yakın çekim fotoğraf ve dokuz kusur türünde 20.276 kutu içeriyor.
 
-**Split.** It starts from the published leakage-safer split ([10.6084/m9.figshare.34355967](https://doi.org/10.6084/m9.figshare.34355967.v1)) and adds its own audit for shifted, flipped and near-identical copies (`split.py`). The audit leans towards dropping: 967 photos left train and validation. It never drops a test photo. The finder uses 6,657 training, 789 validation and 1,846 test photos; the comparison table uses the 763 validation and 1,819 test photos that the first version could be scored on. The split is frozen in `splits/split.csv`.
+**Bölme.** Yayımlanmış, sızıntıya karşı daha güvenli bölmeden ([10.6084/m9.figshare.34355967](https://doi.org/10.6084/m9.figshare.34355967.v1)) başlıyor; üstüne kaydırılmış, çevrilmiş ve neredeyse aynı kopyalar için kendi denetimini ekliyor (`split.py`). Denetim, kuşkuda kalınca atmaya yatkın: eğitim ve doğrulamadan 967 fotoğraf çıktı. Test fotoğrafı hiç atılmıyor. Bulucu 6.657 eğitim, 789 doğrulama ve 1.846 test fotoğrafı kullanıyor; karşılaştırma tablosu ise ilk sürümün ölçülebildiği 763 doğrulama ve 1.819 test fotoğrafını kullanıyor. Bölme `splits/split.csv` içinde sabit.
 
-**The centre shortcut.** The inspection machine cuts its photos around the defect, so most photos have a defect dead centre, and a model can score well by always pointing there. Every training photo is therefore cut off-centre, zoomed, flipped, turned and recoloured, anew each time (`detector_data.py`). Both versions are compared on the same off-centre views.
+**Ortalama kestirmesi.** Denetim makinesi fotoğrafı kusurun çevresinden kesiyor; bu yüzden çoğu fotoğrafta kusur tam ortada ve hep ortayı gösteren bir model iyi puan alabiliyor. Bunun için her eğitim fotoğrafı her seferinde yeniden, ortadan kaydırılarak kesiliyor, yakınlaştırılıyor, çevriliyor, döndürülüyor ve renkleri değiştiriliyor (`detector_data.py`). İki sürüm de aynı kaydırılmış görüntülerde karşılaştırılıyor.
 
-**Finder.** FCOS with a ResNet-18 backbone from torchvision, 19.1 million parameters, random starting weights, 384x384 input, batches of 16, AdamW, a running average of the weights. No pretrained weights were downloaded.
+**Bulucu.** torchvision'dan ResNet-18 gövdeli FCOS, 19,1 milyon parametre, rastgele başlangıç ağırlıkları, 384x384 girdi, 16'lık gruplar, AdamW ve ağırlıkların hareketli ortalaması. Önceden eğitilmiş hiçbir ağırlık indirilmedi.
 
-**From candidates to a report.** The finder proposes many boxes with a score. A box is kept at a score of 0.48 or more (chosen on validation), overlapping boxes count as one, and at most four are reported.
+**Adaylardan rapora.** Bulucu puanlı birçok kutu öneriyor. Puanı 0,48 ya da üstündeyse kutu kalıyor (doğrulamada seçildi), üst üste binen kutular tek sayılıyor ve en çok dört tanesi bildiriliyor.
 
-**The page.** The photos are 226 pixels wide or smaller cuts of them, shown enlarged with a plain resampling; nothing is generated. "Candidates" in the animation are the 40 strongest of the 100 places the finder proposes. A finding counts as right when the type matches and the boxes overlap enough (`gallery.py`).
+**Sayfa.** Fotoğraflar en çok 226 piksel genişliğinde ya da bunlardan kesilmiş daha küçük parçalar; düz bir yeniden örneklemeyle büyütülerek gösteriliyor, hiçbir şey üretilmiyor. Animasyondaki "adaylar", bulucunun önerdiği 100 yerin en güçlü 40'ı. Bir bulgu, türü tutuyorsa ve kutular yeterince örtüşüyorsa doğru sayılıyor (`gallery.py`).
 
-**Turkish type names.** "Kısa devre", "Açık devre", "Fare ısırığı" and "Çıkıntı" follow Turkish papers on circuit board inspection ([EJOSAT](https://dergipark.org.tr/en/pub/ejosat/issue/72892/1178188), [MAUN Journal of Science](https://dergipark.org.tr/tr/pub/msufbd/article/1908942)). Sources differ for spurious copper; "Bakır artığı" is used. No Turkish source was found for hole breakout, conductor scratch and the two foreign object types, so those names are plain translations.
+**Türkçe tür adları.** "Kısa devre", "Açık devre", "Fare ısırığı" ve "Çıkıntı", devre kartı denetimi üzerine Türkçe makaleleri izliyor ([EJOSAT](https://dergipark.org.tr/en/pub/ejosat/issue/72892/1178188), [MAUN Fen Bilimleri Dergisi](https://dergipark.org.tr/tr/pub/msufbd/article/1908942)). "Spurious copper" için kaynaklar ayrışıyor; burada "Bakır artığı" kullanıldı. "Hole breakout", "conductor scratch" ve iki yabancı madde türü için Türkçe kaynak bulunamadı; bu adlar düz çeviri.
 
-## Limits
+## Sınırlar
 
-- One manufacturer, one kind of machine, inner and outer layers of bare boards after etching. A photo of a whole board, or from another camera, may get confident nonsense.
-- About one labelled defect in five is not placed, and about four photos in ten have something wrong somewhere in the report.
-- Nothing says how bad a defect is or why it happened: the labels do not say.
-- Photos of the same board that do not overlap cannot be detected from the published files, so some leakage between splits may remain.
-- At most four defects are reported per photo.
+- Tek üretici, tek tür makine, aşındırma sonrası çıplak kartların iç ve dış katmanları. Bütün bir kartın ya da başka bir kameranın fotoğrafında kendinden emin saçmalıklar çıkabilir.
+- Etiketli her beş kusurdan yaklaşık birinin yeri bulunamıyor ve her on fotoğraftan yaklaşık dördünün raporunda bir yerde yanlış var.
+- Kusurun ne kadar kötü olduğu ya da neden oluştuğu söylenmiyor: etiketlerde bu yok.
+- Aynı kartın birbiriyle örtüşmeyen fotoğrafları yayımlanmış dosyalardan anlaşılamıyor; bu yüzden parçalar arasında biraz sızıntı kalmış olabilir.
+- Fotoğraf başına en çok dört kusur bildiriliyor.
 
-## How I made it
+## Nasıl yaptım
 
-I chose the subject and decided how the page should work: the model inspects, says what it found and shows it, and the person looking never has to choose or approve anything. I tried the versions myself, turned down the ones that did not fit that idea and asked for the screen that inspects all photos at once. I worked with an AI coding assistant (Claude) on the code, the training runs, the tests and the texts.
+Konuyu ben seçtim ve sayfanın nasıl çalışacağına ben karar verdim: model inceliyor, ne bulduğunu söylüyor ve gösteriyor; bakan kişi hiçbir şeyi seçmek ya da onaylamak zorunda kalmıyor. Sürümleri kendim denedim, bu fikre uymayanları geri çevirdim ve bütün fotoğrafları birden inceleyen ekranı istedim. Kod, eğitim, testler ve metinlerde yapay zekâ asistanıyla (Claude) çalıştım.
 
-## Licences and credits
+## Lisanslar ve kaynaklar
 
-- Code: MIT, see `LICENSE`.
-- Data: DsPCBSD+, CC BY 4.0. Lv, S., Ouyang, B., Deng, Z. et al. "A dataset for deep learning based detection of printed circuit board surface defect." *Scientific Data* 11, 811 (2024). The photos in `examples/` and the screenshots show crops of it. The dataset itself is not in the repository.
-- Split: "DsPCBSD+ leakage-safer V3 train/validation/test split", CC BY 4.0, doi 10.6084/m9.figshare.34355967.v1.
-- Detector code: torchvision (BSD 3-Clause). Language model of the first version: SmolVLM-500M-Instruct by Hugging Face, Apache 2.0.
-- Font: Source Sans (renamed subset), SIL Open Font License, see `src/pcbreport/app/web/fonts/OFL.txt`.
-
-## Türkçe özet
-
-Çıplak devre kartının yakın çekim fotoğraflarında kusurları bulup adını ve yerini söyleyen küçük bir proje. Nesne bulucu (FCOS, ResNet-18) dizüstü bilgisayarda sıfırdan eğitildi. Yerel web sayfasında model fotoğrafları tek tek ya da topluca inceliyor, ne kadar emin olduğunu ve nerede yanıldığını gösteriyor; kendi fotoğraflarını ya da bir klasörü de verebiliyorsun.
-
-Test fotoğraflarında (1.819) kusurun yeri ilk sürümde %13,3 oranında doğruyken şimdi %79,5; tür puanı (makro F1) 0,583'ten 0,842'ye, baştan sona doğru rapor %10,1'den %62,0'ye çıktı. İlk sürümdeki dil modeli türü bulucudan daha kötü söylediği için artık kullanılmıyor. Her beş kusurdan yaklaşık biri hâlâ bulunamıyor.
-
-Açmak için: `uv sync`, sonra `uv run pcb-report`, ardından <http://127.0.0.1:8573>.
-
-Konuyu ben seçtim, sayfanın nasıl çalışacağına ben karar verdim: model inceler, söyler ve gösterir; bakan kişi hiçbir şeyi onaylamak zorunda kalmaz. Sürümleri kendim denedim, bu fikre uymayanları geri çevirdim. Kod, eğitim, testler ve metinlerde yapay zekâ asistanıyla (Claude) çalıştım.
+- Kod: MIT, bkz. `LICENSE`.
+- Veri: DsPCBSD+, CC BY 4.0. Lv, S., Ouyang, B., Deng, Z. ve diğerleri, "A dataset for deep learning based detection of printed circuit board surface defect." *Scientific Data* 11, 811 (2024). `examples/` içindeki fotoğraflar ve ekran görüntüleri bu setten kesilmiş parçalar gösteriyor. Veri setinin kendisi depoda değil.
+- Bölme: "DsPCBSD+ leakage-safer V3 train/validation/test split", CC BY 4.0, doi 10.6084/m9.figshare.34355967.v1.
+- Bulucunun kodu: torchvision (BSD 3-Clause). İlk sürümün dil modeli: Hugging Face'in SmolVLM-500M-Instruct modeli, Apache 2.0.
+- Yazı tipi: Source Sans (adı değiştirilmiş alt küme), SIL Open Font License, bkz. `src/pcbreport/app/web/fonts/OFL.txt`.
